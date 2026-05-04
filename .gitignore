@@ -1,0 +1,29 @@
+# Rust
+/target/
+**/target/
+Cargo.lock.bak
+
+# BPF build artifacts
+*.bpf.o
+*.skel.h
+vmlinux.h
+/build/
+/out/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Local config / secrets
+.env
+*.local.toml
+/run/
+
+# Test artifacts
+/tests/results/
+*.csv
+*.png
+!docs/figures/*.png
