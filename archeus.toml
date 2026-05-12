@@ -1,0 +1,35 @@
+# archeus.toml — Archeus live configuration
+#
+# Load with:     sudo archeusd config archeus.toml
+# Hot-reload:    sudo archeusd config --watch archeus.toml
+#
+# Changes take effect on the next load/reload; BPF programs read archeus_cfg
+# on every scheduling decision / detection event.
+
+[thresholds]
+# Score below which a task enters THROTTLE band (weight=10, slice/5).
+throttle   = 300
+
+# Score below which a task enters QUARANTINE band (weight=1, slice/10).
+quarantine = 100
+
+# Seconds without archeusd sched heartbeat before scheduler self-disables.
+# Must be <= 4 (u32 nanosecond overflow guard); set to 0 to disable watchdog.
+watchdog_secs = 5
+
+[rules]
+# Score decrements on each detection event.  All values must be negative.
+fork_bomb     = -50    # clone() rate > 50/s per tgid
+exec_tmp      = -80    # execve from /tmp, /dev/shm, /run
+open_shadow   = -300   # open /etc/shadow or /etc/sudoers (after allowlist)
+ptrace_attach = -150   # PTRACE_ATTACH on non-self target
+mprotect_rwx  = -90    # mprotect new prot has WRITE+EXEC
+port_scan     = -100   # TCP-connect rate > 30/s (nmap -sT, connect-spam)
+blocklist_hit = -200   # outbound connection to known-bad CIDR
+syn_scan      = -100   # raw-socket SYN rate > 30/s (nmap -sS, tc-egress)
+
+[decay]
+# Idle reward: +per_sec score every second if no events for idle_ms ms.
+# Score is capped at SCORE_DEFAULT (800) — decay never overshoots.
+per_sec = 5
+idle_ms = 1000

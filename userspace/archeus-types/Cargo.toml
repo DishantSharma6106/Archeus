@@ -1,0 +1,9 @@
+[package]
+name = "archeus-types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Rust mirror of Archeus BPF map value layouts (bpf/archeus.h)."
+
+[dependencies]
+plain = { workspace = true }

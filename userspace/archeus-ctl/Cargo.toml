@@ -1,0 +1,17 @@
+[package]
+name = "archeus-ctl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Archeus operator CLI: poke pinned maps directly (set/get trust score, dump config)."
+
+[[bin]]
+name = "archeus-ctl"
+path = "src/main.rs"
+
+[dependencies]
+archeus-types = { path = "../archeus-types" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+libbpf-rs = { workspace = true }
+plain = { workspace = true }
