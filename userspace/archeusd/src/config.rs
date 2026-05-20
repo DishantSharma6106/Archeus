@@ -20,6 +20,7 @@ pub struct TomlConfig {
     #[serde(default)]
     pub rules: Rules,
     #[serde(default)]
+    #[allow(dead_code)]
     pub decay: Decay,
 }
 
@@ -68,6 +69,7 @@ impl Default for Rules {
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 pub struct Decay {
     pub per_sec: u32,
     pub idle_ms: u64,

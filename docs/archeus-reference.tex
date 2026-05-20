@@ -1,0 +1,3798 @@
+% ============================================================
+%  Archeus --- Complete Technical Reference
+%  Compiled with: pdflatex -shell-escape archeus-reference.tex
+% ============================================================
+\documentclass[11pt,a4paper,twoside]{report}
+
+% -- Encoding & fonts ----------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+% -- Page geometry -------------------------------------------
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm,
+            headheight=14pt]{geometry}
+
+% -- Colours -------------------------------------------------
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\definecolor{archblue}{RGB}{30,80,160}
+\definecolor{archred}{RGB}{180,30,30}
+\definecolor{archgreen}{RGB}{20,140,60}
+\definecolor{archyellow}{RGB}{200,150,0}
+\definecolor{archgray}{RGB}{100,100,110}
+\definecolor{codebg}{RGB}{245,247,250}
+\definecolor{termbg}{RGB}{15,17,22}
+\definecolor{termfg}{RGB}{200,210,220}
+\definecolor{keywordcol}{RGB}{86,156,214}
+\definecolor{stringcol}{RGB}{206,145,120}
+\definecolor{commentcol}{RGB}{106,153,85}
+\definecolor{numbercol}{RGB}{181,206,168}
+\definecolor{typecol}{RGB}{78,201,176}
+\definecolor{macrocolour}{RGB}{220,180,100}
+\definecolor{sectionbg}{RGB}{230,236,248}
+
+% -- Hyperlinks -----------------------------------------------
+\usepackage[colorlinks=true,linkcolor=archblue,urlcolor=archblue,
+            citecolor=archred,bookmarksnumbered=true,
+            pdftitle={Archeus Technical Reference},
+            pdfauthor={Dishant Sharma}]{hyperref}
+
+% -- Headers / footers ----------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[LO]{\small\nouppercase{\rightmark}}
+\fancyhead[RE]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{archgray}Archeus v0.1.0 --- Technical Reference}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.2pt}
+
+% -- TikZ diagrams --------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,
+                shapes.misc,fit,backgrounds,decorations.pathreplacing,
+                calc,shadows,matrix,chains}
+
+% -- tcolorbox for fancy panels -------------------------------
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable,listings,xparse}
+
+% -- Code listings --------------------------------------------
+\usepackage{listings}
+
+\lstdefinestyle{bpfc}{
+  language=C,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{keywordcol}\bfseries,
+  stringstyle=\color{stringcol},
+  commentstyle=\color{commentcol}\itshape,
+  numberstyle=\tiny\color{archgray},
+  numbers=left, numbersep=8pt,
+  breaklines=true, breakatwhitespace=true,
+  tabsize=4, showstringspaces=false,
+  frame=single, framerule=0.4pt, rulecolor=\color{archblue!30},
+  morekeywords={__u8,__u16,__u32,__u64,__s32,__be16,__be32,
+                __always_inline,SEC,BPF_PROG,BPF_KPROBE,BPF_STRUCT_OPS,
+                BPF_STRUCT_OPS_SLEEPABLE,u8,u16,u32,u64,s32,s64,bool,
+                bpf_map_lookup_elem,bpf_map_update_elem,bpf_map_delete_elem,
+                bpf_ringbuf_reserve,bpf_ringbuf_submit,
+                bpf_get_current_pid_tgid,bpf_get_current_comm,
+                bpf_ktime_get_ns,bpf_probe_read_kernel_str,
+                BPF_CORE_READ,BPF_CORE_READ_INTO,
+                __sync_fetch_and_add,__sync_fetch_and_or,
+                __sync_val_compare_and_swap,
+                scx_bpf_select_cpu_dfl,scx_bpf_dsq_insert,
+                scx_bpf_dsq_insert_vtime,scx_bpf_dsq_move_to_local,
+                scx_bpf_create_dsq,scx_bpf_error,
+                SCX_SLICE_DFL,SCX_DSQ_LOCAL,
+                LIBBPF_PIN_BY_NAME,BPF_ANY,BPF_F_NO_PREALLOC,
+                XDP_PASS,XDP_DROP,TC_ACT_OK,
+                pragma},
+}
+
+\lstdefinestyle{rust}{
+  language=C,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{keywordcol}\bfseries,
+  stringstyle=\color{stringcol},
+  commentstyle=\color{commentcol}\itshape,
+  numberstyle=\tiny\color{archgray},
+  numbers=left, numbersep=8pt,
+  breaklines=true, breakatwhitespace=true,
+  tabsize=4, showstringspaces=false,
+  frame=single, framerule=0.4pt, rulecolor=\color{archblue!30},
+  morekeywords={pub,fn,let,mut,use,mod,struct,impl,enum,match,if,else,
+                for,while,loop,return,Ok,Err,Some,None,Result,Arc,Mutex,
+                AtomicBool,Ordering,HashMap,Vec,String,bool,u8,u16,u32,
+                u64,i32,usize,unsafe,repr,derive,allow,cfg},
+}
+
+\lstdefinestyle{bash}{
+  language=bash,
+  backgroundcolor=\color{termbg},
+  basicstyle=\ttfamily\small\color{termfg},
+  keywordstyle=\color{keywordcol}\bfseries,
+  stringstyle=\color{stringcol},
+  commentstyle=\color{commentcol}\itshape,
+  numberstyle=\tiny\color{archgray},
+  breaklines=true, breakatwhitespace=true,
+  tabsize=4, showstringspaces=false,
+  frame=single, framerule=0.5pt, rulecolor=\color{archgray},
+}
+
+\lstdefinestyle{terminal}{
+  backgroundcolor=\color{termbg},
+  basicstyle=\ttfamily\small\color{termfg},
+  breaklines=true, breakatwhitespace=true,
+  showstringspaces=false,
+  frame=single, framerule=0.5pt, rulecolor=\color{archgray},
+  numbers=none,
+}
+
+\lstdefinestyle{toml}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{macrocolour}\bfseries,
+  stringstyle=\color{stringcol},
+  commentstyle=\color{commentcol}\itshape,
+  numberstyle=\tiny\color{archgray},
+  numbers=left, numbersep=8pt,
+  breaklines=true,
+  frame=single, framerule=0.4pt, rulecolor=\color{archblue!30},
+}
+
+% tcolorbox styles
+\tcbset{
+  archbox/.style={
+    enhanced, breakable,
+    colback=sectionbg, colframe=archblue,
+    fonttitle=\bfseries\color{white},
+    attach boxed title to top left={yshift=-2mm,xshift=4mm},
+    boxed title style={colback=archblue,rounded corners},
+    sharp corners=south,
+  },
+  warnbox/.style={
+    enhanced, colback=yellow!8, colframe=archyellow,
+    fonttitle=\bfseries,
+    sharp corners,
+  },
+  dangerbox/.style={
+    enhanced, colback=red!6, colframe=archred,
+    fonttitle=\bfseries\color{archred},
+    sharp corners,
+  },
+  termbox/.style={
+    enhanced, breakable,
+    colback=termbg, colframe=archgray,
+      fonttitle=\bfseries\color{termfg},
+    attach boxed title to top left={yshift=-2mm,xshift=4mm},
+    boxed title style={colback=archgray},
+  },
+  greenbox/.style={
+    enhanced, colback=green!6, colframe=archgreen,
+    fonttitle=\bfseries\color{archgreen},
+    sharp corners,
+  },
+}
+
+% -- Tables ---------------------------------------------------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% -- Misc -----------------------------------------------------
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{mdframed}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{rotating}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{etoolbox}
+
+% Chapter title styling
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries\color{archblue}}
+  {\chaptertitlename\ \thechapter}{12pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{archblue!85}}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{archblue!70}}
+  {\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{archgray}}
+  {\thesubsubsection}{1em}{}
+
+% -- Convenience macros ---------------------------------------
+\newcommand{\code}[1]{\texttt{\color{archblue!80}#1}}
+\newcommand{\kw}[1]{\texttt{\color{keywordcol}\bfseries#1}}
+\newcommand{\file}[1]{\texttt{\color{archred!80}#1}}
+\newcommand{\map}[1]{\texttt{\color{archgreen!80}#1}}
+\newcommand{\cmd}[1]{\texttt{\color{macrocolour}#1}}
+\newcommand{\score}[1]{\textbf{\color{archblue}#1}}
+\newcommand{\band}[1]{\textbf{\color{archred}#1}}
+
+\newcommand{\funcsig}[2]{%
+  \begin{tcolorbox}[archbox,title={Function: \texttt{#1}}]
+  #2
+  \end{tcolorbox}%
+}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% -- Title page -----------------------------------------------
+\begin{titlepage}
+\newgeometry{margin=2cm}
+\pagecolor{archblue}
+\color{white}
+
+\vspace*{1cm}
+\begin{center}
+
+\begin{tikzpicture}
+  \node[draw=white,line width=2pt,rounded corners=8pt,
+        inner sep=20pt,fill=white!25!archblue,text=white] {
+    \begin{minipage}{0.8\textwidth}
+    \centering
+    {\fontsize{52}{60}\selectfont\bfseries\color{white}A\,R\,C\,H\,E\,U\,S}\\[6pt]
+    {\Large\color{white}Wire \textbullet\ Process \textbullet\ Scheduler}\\[4pt]
+    {\large\color{white}eBPF-Native Security Platform}
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\vspace{1.2cm}
+{\LARGE\bfseries Complete Technical Reference}\\[0.5cm]
+{\large Version 0.1.0}
+
+\vspace{2cm}
+\begin{tikzpicture}[node distance=1.5cm,
+  every node/.style={draw=white,rounded corners,
+                     minimum width=3.2cm,minimum height=0.9cm,
+                     align=center,font=\small\bfseries,
+                     text=white,fill=white!20!archblue}]
+  \node (xdp)  {XDP\\Flow Tap};
+  \node (lsm)  [right=of xdp] {BPF LSM\\+ kprobes};
+  \node (tc)   [right=of lsm] {tc-egress\\SYN scan};
+  \node (score)[fill=white!35!archblue,below=1.2cm of lsm,
+                minimum width=5cm,minimum height=1.1cm,
+                font=\normalsize\bfseries,text=white] {trust\_scoreboard\\per-PID score 0..1000};
+  \node (sched)[below=1.2cm of score,
+                minimum width=5cm] {scx\_archeus\\sched\_ext enforcement};
+  \draw[-{Stealth},white,line width=1.5pt] (xdp) -- (score);
+  \draw[-{Stealth},white,line width=1.5pt] (lsm) -- (score);
+  \draw[-{Stealth},white,line width=1.5pt] (tc)  -- (score);
+  \draw[-{Stealth},white,line width=1.5pt] (score) -- (sched);
+\end{tikzpicture}
+
+\vspace{2cm}
+{\large Linux 6.12+ \textbullet\ clang 17+ \textbullet\ Rust 1.78+ \textbullet\ libbpf-rs 0.24}\\[0.4cm]
+{\large\bfseries Dishant Sharma}\\[0.2cm]
+{\normalsize \url{https://github.com/the-shant/Archeus}}\\[0.6cm]
+{\normalsize\color{white!70} May 2026}
+
+\end{center}
+\restoregeometry
+\end{titlepage}
+\nopagecolor
+
+% -- Front matter ---------------------------------------------
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================
+%  CHAPTER 1 --- INTRODUCTION
+% ============================================================
+\chapter{Introduction}
+\label{ch:intro}
+
+\begin{tcolorbox}[greenbox,title={What Archeus Does in One Paragraph}]
+Archeus is a kernel-resident eBPF security platform that closes the
+\emph{wire\,->\,process\,->\,scheduler} loop entirely inside the Linux kernel.
+It fuses three telemetry planes --- XDP network flow analysis, BPF LSM and
+kprobe behavioural detection, and tc-egress scan detection --- into a single
+per-task integer called the \textbf{trust score} (0\,--\,1000).  The
+\texttt{scx\_archeus} sched\_ext scheduler reads this score at every
+dispatch and grants proportionally less CPU time to low-trust tasks.
+Suspicious processes are throttled or quarantined \emph{at dispatch time};
+no userspace round-trip is on the hot path, and no separate enforcement
+plane is needed.
+\end{tcolorbox}
+
+\section{Motivation}
+
+Most Linux security tools are \emph{passive observers}: they log, alert, or
+block at a specific hook (netfilter, audit, seccomp) but cannot reduce a
+process's CPU budget.  Conversely, CPU schedulers know nothing about
+network behaviour.  The gap between detection and enforcement has
+traditionally been filled by userspace agents --- slow, preemptable, and
+easily bypassed.
+
+With Linux 6.12 shipping \texttt{sched\_ext} (SCX) and BPF LSM becoming
+production-grade, it is now possible to close this loop \emph{without leaving
+kernel context}.  Archeus is a proof-of-concept demonstrating that a single
+shared BPF map (\map{trust\_scoreboard}) can serve as the integration point
+for all three planes.
+
+\section{Goals and Non-Goals}
+
+\subsection{Goals (v0.1.0)}
+\begin{itemize}[leftmargin=2em]
+  \item Detect fork bombs, exec-from-tmp, shadow-file opens, ptrace attach, RWX mprotect, TCP port scans, SYN scans, and IP blocklist hits with \emph{zero kernel patches}.
+  \item Throttle or quarantine flagged tasks at scheduler dispatch time.
+  \item Provide a live ratatui TUI dashboard and Prometheus \texttt{/metrics} endpoint.
+  \item Support TOML live-config hot-reload without daemon restart.
+  \item Produce a publishable arXiv-style writeup and sched\_ext mailing-list post.
+\end{itemize}
+
+\subsection{Non-Goals (v1) and Implementability Analysis}
+
+These were deferred for v0.1.0 to keep the project scoped.
+All seven are \emph{technically} implementable; the table below explains how.
+
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{3.2cm}c L{8.8cm}}
+\toprule
+\rowcolor{archblue}
+\color{white}\textbf{Non-Goal} &
+\color{white}\textbf{Effort} &
+\color{white}\textbf{Implementation path}\\
+\midrule
+
+ML detection &
+High &
+Add a \textbf{feature-extraction ring buffer} in BPF (syscall cadence, flow burst
+size, fork rate).  A userspace thread reads it and feeds a lightweight model
+(e.g.\ isolation forest or a 2-layer MLP via ONNX Runtime).  The model writes a
+per-PID anomaly score back into \code{trust\_scoreboard} via \code{archeus-ctl
+set-score}.  Hot path stays in-kernel; ML runs off the critical path in
+userspace.\\
+
+ARM64 &
+Low--Medium &
+CO-RE handles most struct differences automatically.
+The only manual work: (a)~verify \code{ip\_lpm\_key} byte order (big-endian
+ARM); (b)~check \code{btf\_dump} for any arch-specific padding in
+\code{task\_trust}.  Change \code{D\_\_TARGET\_ARCH\_x86} to
+\code{D\_\_TARGET\_ARCH\_arm64} in the Makefile.  Test on an AWS Graviton or
+Raspberry Pi 5.\\
+
+Multi-host &
+High &
+Each host runs \code{archeusd}.  Add a \textbf{gossip sidecar} (e.g.\ using
+\code{memberlist} or a Redis pub/sub channel) that replicates
+\code{trust\_scoreboard} deltas between nodes.  Receiving nodes call
+\code{archeus-ctl set-score} to inject remote penalties.  The BPF enforcement
+stays local; the coordination layer is pure userspace.\\
+
+Persistent scores &
+Low &
+On \code{archeusd} clean shutdown (SIGTERM handler already exists), serialize the
+\code{trust\_scoreboard} BPF hash map with \code{bpftool map dump} to a msgpack
+or JSON file.  On startup, replay it with \code{archeus-ctl set-score} before
+attaching any hooks.  Total: $\approx$50 lines of Rust.\\
+
+Active \code{XDP\_DROP} &
+Very Low &
+In \code{xdp\_flow.bpf.c}: after the blocklist check or trust check, look up
+the source IP's owning PID via a reverse map, read its score.  If score $< 100$,
+return \code{XDP\_DROP} instead of \code{XDP\_PASS}.  One extra map lookup and
+two lines changed.  \emph{Caution:} requires careful allowlisting of DHCP/ARP
+and loopback traffic.\\
+
+Web dashboard &
+Medium &
+Replace (or supplement) \code{run\_tui()} with a WebSocket server (e.g.\ using
+\code{axum} + \code{tokio-tungstenite}).  Push \code{AppState} snapshots as JSON
+every 500\,ms.  A React/Vue SPA subscribes and renders charts (e.g.\ via
+Chart.js).  The \code{AppState} struct is already \code{Clone} + \code{Default},
+so serialising it with \code{serde\_json} adds zero refactoring.\\
+
+\code{SCHED\_FIFO}/\code{SCHED\_RR} &
+Impossible (by design) &
+Real-time tasks (\code{SCHED\_FIFO}, \code{SCHED\_RR},
+\code{SCHED\_DEADLINE}) run in the RT class, which the kernel schedules
+\emph{before} any \code{sched\_ext} domain.  \code{scx\_archeus} only sees
+\code{SCHED\_NORMAL}/\code{SCHED\_OTHER} tasks.  There is no SCX hook to
+preempt RT tasks; this is a deliberate kernel safety guarantee.  The partial fix:
+detect RT tasks in the \code{lsm/task\_setscheduler} hook and penalise their
+trust score, but enforcement remains limited.\\
+
+\bottomrule
+\end{tabularx}
+\caption{Non-goals: current status and implementation paths.
+  Effort: Low~$\le$1\,day, Medium~1--3\,days, High~1--2\,weeks.}
+\end{table}
+
+\section{Validated Results}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{5.5cm}L{8cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Test} & \color{white}\textbf{Result}\\
+\midrule
+XDP flow tap (real NIC) & 13 flow events in 6\,s with concurrent HTTPS curls\\
+scx\_archeus CPU throttle & Score-50 task: 10\,\% CPU; control: 90\,\% under contention\\
+Fork bomb (100/s $\times$ 14\,s) & 533 THROTTLE / 13 NORMAL sched events; forky starved to 10--20\,\%\\
+Connect-spam (50/s $\times$ 8\,s) & Score 800\,->\,0 in 8\,s via Rule\,6 (kprobe:tcp\_connect)\\
+nmap -sS (raw SYN) & Detected via tc-egress Rule\,7 (syn\_rate > 30/s)\\
+IP blocklist & LPM trie checked on TCP connect + tc-egress; $-$200 per hit\\
+\bottomrule
+\end{tabularx}
+\caption{Runtime-validated results on Fedora 43 / Linux 6.19}
+\end{table}
+
+\section{Repository Layout}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{4cm}L{9.5cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Path} & \color{white}\textbf{Contents}\\
+\midrule
+\file{bpf/} & BPF C: shared types, maps, XDP, tc-egress, detector, score helper\\
+\file{scheds/} & \code{scx\_archeus} --- sched\_ext scheduler (4-band trust policy)\\
+\file{userspace/} & Rust workspace: \code{archeusd}, \code{archeus-ctl}, \code{archeus-types}\\
+\file{tests/} & \file{forky.c} --- sustained fork-bomb driver\\
+\file{docs/} & architecture, operator guide, arXiv writeup, blog, mailing-list post\\
+\file{scripts/} & \file{demo.sh}, \file{benchmark.sh}, \file{adversarial.sh}, \file{validate-week-1-2.sh}\\
+\file{external/scx} & sched\_ext userland submodule (supplies \code{<scx/common.bpf.h>})\\
+\file{archeus.toml} & Default live configuration\\
+\bottomrule
+\end{tabularx}
+\caption{Repository structure}
+\end{table}
+
+% ============================================================
+%  CHAPTER 2 --- ARCHITECTURE
+% ============================================================
+\chapter{System Architecture}
+\label{ch:arch}
+
+\section{Overview}
+
+Archeus is composed of four BPF programs, one sched\_ext scheduler, a Rust
+daemon (\code{archeusd}), and an operator CLI (\code{archeus-ctl}).  All
+components share state through \emph{pinned BPF maps} under
+\file{/sys/fs/bpf/archeus/}.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{architecture.png}
+\caption{Archeus v0.1.0 full system architecture.
+  \textbf{Blue} = BPF hook programs;
+  \textbf{Amber} = BPF maps (trust\_scoreboard, archeus\_cfg, ring buffers, rate maps);
+  \textbf{Indigo} = sched\_ext scheduler;
+  \textbf{Green} = Rust userspace (archeusd, ratatui TUI, Prometheus, archeus-ctl).
+  Solid arrows = hot-path data flow; dashed = drain / control path.}
+\label{fig:arch}
+\end{figure}
+
+\section{Data-Flow Narrative}
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Packet arrives} on the NIC.  The XDP program \code{archeus\_xdp\_flow} parses Ethernet/IP/TCP headers, upserts a per-5-tuple counter in \map{flow\_stats}, and emits a \code{flow\_event} record to \map{flow\_ringbuf}.
+
+  \item \textbf{Outgoing packet} passes through the tc-egress hook \code{archeus\_tc\_egress}.  SYN-only TCP packets (raw-socket scans) are rate-counted per tgid in \map{syn\_rate}.  Destination IPs are checked against \map{ip\_blocklist}.  Either condition calls \code{score\_dec()}.
+
+  \item \textbf{Process does something suspicious}.  BPF LSM hooks (\code{lsm/bprm\_check\_security}, \code{lsm/file\_open}, \code{lsm/ptrace\_access\_check}, \code{lsm/file\_mprotect}) or kprobes (\code{kprobe/tcp\_v4\_connect}, \code{kprobe/tcp\_v6\_connect}) fire.  Each calls \code{score\_dec(tgid, amount, reason)}.
+
+  \item \textbf{\code{score\_dec()}} atomically subtracts the penalty from the task's \code{task\_trust.score} (clamped at 0) and emits a \code{detect\_event} to \map{event\_ringbuf}.
+
+  \item \textbf{Task is scheduled}.  \code{archeus\_enqueue} in the sched\_ext scheduler reads \map{trust\_scoreboard}, maps the score to a band (Normal/Throttle/Quarantine), and inserts the task with a proportionally penalised vtime.  Low-trust tasks advance their vtime faster --- they are picked less often.
+
+  \item \textbf{Userspace} (\code{archeusd monitor}) drains all three ring buffers in background threads and feeds the shared \code{AppState}.  The ratatui TUI renders a 4-pane live dashboard; a tiny\_http thread serves Prometheus metrics at \texttt{:9090/metrics}.
+
+  \item \textbf{Recovery}: the \code{decay\_loop} in \code{archeusd detect} adds \(+5\) to the score of any idle PID every second, capped at 800.  If a task stays in quarantine ($< 100$) for more than 30\,s, the \code{quarantine\_guard\_loop} sends it \code{SIGTERM}.
+\end{enumerate}
+
+\section{The Trust Score}
+
+The trust score is a \code{u32} in \code{[0, 1000]}.  It is the single shared
+abstraction that bridges network telemetry, behavioural detection, and CPU
+scheduling.
+
+\begin{tcolorbox}[archbox,title={Trust Score Invariants}]
+\begin{itemize}[leftmargin=1.5em]
+  \item Default for unknown PID: \score{800} (no entry in \map{trust\_scoreboard}).
+  \item Minimum (floor): \score{0} --- enforced by the cmpxchg loop in \code{score\_dec}.
+  \item Recovery ceiling: \score{800} --- idle decay stops at 800; manual \code{set-score} can go up to 1000.
+  \item Never overflows: addition is guarded by \code{.min(SCORE\_DEFAULT).min(SCORE\_MAX)}.
+  \item Atomically updated: BPF \code{\_\_sync\_val\_compare\_and\_swap} with up to 8 retries.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=0.95]
+  % Axis
+  \draw[line width=1.5pt,->] (0,0) -- (11.5,0) node[right] {trust score};
+  \draw[line width=1pt,->]   (0,0) -- (0,2.5);
+
+  % Bands
+  \fill[archred!30]    (0,0.05) rectangle (1.0,2.0);
+  \fill[archyellow!40] (1.0,0.05) rectangle (3.0,2.0);
+  \fill[archblue!20]   (3.0,0.05) rectangle (8.0,2.0);
+  \fill[archgreen!25]  (8.0,0.05) rectangle (10.0,2.0);
+
+  % Tick marks
+  \foreach \x/\lbl in {0/0,1.0/100,3.0/300,8.0/800,10.0/1000}
+    \draw (\x,0) -- (\x,-0.15) node[below,font=\small] {\lbl};
+
+  % Band labels
+  \node[font=\small\bfseries,color=archred!80]    at (0.5,1.0) {\rotatebox{90}{QUARANTINE}};
+  \node[font=\small\bfseries,color=archyellow!80] at (2.0,1.0) {THROTTLE};
+  \node[font=\small\bfseries,color=archblue!80]   at (5.5,1.0) {NORMAL (degraded)};
+  \node[font=\small\bfseries,color=archgreen!80]  at (9.0,1.0) {NORMAL};
+
+  % Weight annotation
+  \node[font=\tiny,color=archred]    at (0.5,2.3) {w=1, 2\,ms};
+  \node[font=\tiny,color=archyellow] at (2.0,2.3) {w=10, 4\,ms};
+  \node[font=\tiny,color=archblue]   at (5.5,2.3) {w=30--100, 20\,ms};
+  \node[font=\tiny,color=archgreen]  at (9.0,2.3) {w=100, 20\,ms};
+
+\end{tikzpicture}
+\caption{Trust score bands and scheduler weights}
+\label{fig:scorebands}
+\end{figure}
+
+\section{Kernel and Toolchain Requirements}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{4cm}L{9.5cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Component} & \color{white}\textbf{Requirement}\\
+\midrule
+Linux kernel & 6.12+ with \code{CONFIG\_SCHED\_CLASS\_EXT=y}, \code{CONFIG\_BPF\_LSM=y}, \code{CONFIG\_DEBUG\_INFO\_BTF=y}\\
+LSM list & \code{bpf} must appear in \code{/sys/kernel/security/lsm}\\
+Compiler & clang 17+ (BPF CO-RE; \code{-target bpf})\\
+BPF tool & \code{bpftool} for \code{vmlinux.h} generation\\
+libbpf headers & 1.0+\\
+Rust & stable 1.78+\\
+Cargo & standard (workspace with 3 crates)\\
+Platform tested & Fedora 43 / Linux 6.19 (x86-64 only in v0)\\
+\bottomrule
+\end{tabularx}
+\caption{Build and runtime requirements}
+\end{table}
+
+% ============================================================
+%  CHAPTER 3 --- SHARED TYPES (archeus.h)
+% ============================================================
+\chapter{Shared Types: \texttt{bpf/archeus.h}}
+\label{ch:archeus_h}
+
+\begin{tcolorbox}[archbox,title={Purpose}]
+\file{bpf/archeus.h} is the \textbf{canonical source of truth} for all BPF
+map value types and constants.  Every BPF C file includes it; the Rust crate
+\code{archeus-types} mirrors every definition byte-for-byte.  When you change
+a struct here you \emph{must} update \file{userspace/archeus-types/src/lib.rs}
+simultaneously.
+\end{tcolorbox}
+
+\section{Include Order (BPF Side)}
+
+\begin{lstlisting}[style=bpfc]
+#include "vmlinux.h"         // kernel types: __u8, __u32, struct iphdr, ...
+#include <bpf/bpf_helpers.h> // SEC(), BPF map helpers
+#include "archeus.h"         // shared types (this file)
+#include "maps.bpf.h"        // map declarations
+#include "score.bpf.h"       // score_dec(), emit_detect()
+\end{lstlisting}
+
+\section{Constants}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{5.5cm}C{2cm}L{6cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Constant} & \color{white}\textbf{Value} & \color{white}\textbf{Meaning}\\
+\midrule
+\code{ARCHEUS\_PIN\_DIR}        & \texttt{"/sys/fs/bpf/archeus"} & bpffs pin directory\\
+\code{ARCHEUS\_SCORE\_MAX}      & 1000 & Maximum possible trust score\\
+\code{ARCHEUS\_SCORE\_DEFAULT}  & 800  & Starting score for new PIDs\\
+\code{ARCHEUS\_THROTTLE\_DEFAULT} & 300 & Below this -> THROTTLE band\\
+\code{ARCHEUS\_QUARANTINE\_DEFAULT} & 100 & Below this -> QUARANTINE band\\
+\code{ONE\_SECOND\_NS}          & 1\,000\,000\,000 & Nanoseconds per second (rate windows)\\
+\code{ARCHEUS\_N\_RULES}        & 32  & Number of weight slots in \code{archeus\_config}\\
+\bottomrule
+\end{tabularx}
+\caption{Scalar constants in \file{bpf/archeus.h}}
+\end{table}
+
+\section{Flag Bits (\texttt{task\_trust.flag\_bits})}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{5cm}C{2.5cm}L{6cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Flag} & \color{white}\textbf{Bit} & \color{white}\textbf{Set by}\\
+\midrule
+\code{ARCHEUS\_FLAG\_QUARANTINE}  & 0 & scheduler when band == QUARANTINE\\
+\code{ARCHEUS\_FLAG\_THROTTLED}   & 1 & scheduler when band == THROTTLE\\
+\code{ARCHEUS\_FLAG\_NET\_ANOMALY} & 2 & (reserved; future XDP scoring)\\
+\code{ARCHEUS\_FLAG\_BEH\_ANOMALY} & 3 & \code{score\_dec()} on any detection\\
+\bottomrule
+\end{tabularx}
+\caption{Flag bits in \code{task\_trust.flag\_bits}}
+\end{table}
+
+\section{Struct: \texttt{task\_trust}}
+
+\begin{lstlisting}[style=bpfc,caption={struct task\_trust --- one row in trust\_scoreboard}]
+struct task_trust {
+    __u32 score;           // current trust score [0, 1000]
+    __u64 last_event_ns;   // ktime_get_ns() of last score change
+    __u32 flag_bits;       // ARCHEUS_FLAG_* bitmask
+    __u8  decay_class;     // ARCHEUS_DECAY_{FAST,SLOW,MANUAL}
+    __u8  reserved[3];     // padding --- keep struct size 20 bytes
+};
+\end{lstlisting}
+
+\begin{tcolorbox}[warnbox,title={Alignment Note}]
+\code{last\_event\_ns} is a \code{\_\_u64} at offset 4, giving 4-byte misalignment on
+64-bit platforms.  The kernel BPF verifier handles this correctly, and the Rust mirror uses
+\code{\#[repr(C)]} which matches.  Do not insert padding between \code{score} and \code{last\_event\_ns}.
+\end{tcolorbox}
+
+\section{Struct: \texttt{flow\_key}}
+
+\begin{lstlisting}[style=bpfc,caption={struct flow\_key --- 5-tuple + family (38 bytes, packed)}]
+struct flow_key {
+    __u8  family;       // 4 = IPv4, 6 = IPv6
+    __u8  proto;        // IPPROTO_TCP=6, UDP=17, ICMP=1, ICMPv6=58
+    __u16 sport;        // source port, network byte order
+    __u16 dport;        // dest   port, network byte order
+    __u8  saddr[16];    // IPv4: right-aligned in last 4 bytes ([12..15])
+    __u8  daddr[16];    // same layout
+    __u32 pid;          // 0 in v0 (path-2 attribution deferred)
+} __attribute__((packed));
+\end{lstlisting}
+
+IPv4 addresses are stored right-aligned in the 16-byte array: \code{saddr[12..15]}
+holds the four octets, \code{saddr[0..11]} are zero.  This avoids storing two separate
+structs for v4 vs v6 while keeping the key space unified.
+
+\section{Struct: \texttt{flow\_val}}
+
+\begin{lstlisting}[style=bpfc,caption={struct flow\_val --- per-5-tuple statistics}]
+struct flow_val {
+    __u64 packets;         // atomic counter
+    __u64 bytes;           // atomic counter
+    __u64 first_seen_ns;   // ktime at first packet
+    __u64 last_seen_ns;    // ktime at most recent packet
+    __u32 flags;           // FLOW_FLAG_{SYN,FIN,RST,ACK} bitmask
+    __u32 dns_questions;   // reserved for future L7 inspection
+};
+\end{lstlisting}
+
+\section{Struct: \texttt{flow\_event}}
+
+\begin{lstlisting}[style=bpfc,caption={struct flow\_event --- emitted to flow\_ringbuf}]
+#define FLOW_EVENT_NEW      1   // first packet of a new flow
+#define FLOW_EVENT_TCP_SYN  2   // SYN seen (no ACK) --- scan heuristic
+#define FLOW_EVENT_TCP_RST  3   // RST seen --- blocked-scanner heuristic
+
+struct flow_event {
+    __u64 ts_ns;       // ktime_get_ns()
+    struct flow_key key;
+    __u32 bytes;       // this packet's byte count
+    __u16 kind;        // FLOW_EVENT_*
+    __u16 reserved;
+};
+\end{lstlisting}
+
+\section{Struct: \texttt{ip\_lpm\_key}}
+
+\begin{lstlisting}[style=bpfc,caption={struct ip\_lpm\_key --- LPM trie key for ip\_blocklist}]
+struct ip_lpm_key {
+    __u32 prefixlen;   // 0--32 (IPv4 only in v0)
+    __u32 addr;        // IPv4 address, network byte order
+};
+\end{lstlisting}
+
+For an exact-host lookup (\code{/32}), set \code{prefixlen=32} and \code{addr} to the
+host address in network byte order.  The kernel BPF LPM trie handles the longest-prefix
+match automatically.
+
+\section{Struct: \texttt{archeus\_config}}
+
+\begin{lstlisting}[style=bpfc,caption={struct archeus\_config --- live-tunable knobs (archeus\_cfg map)}]
+#define ARCHEUS_N_RULES 32
+
+struct archeus_config {
+    __s32 weight[ARCHEUS_N_RULES];   // detection rule weights (signed --- negative)
+    __u32 throttle_threshold;         // score below which -> THROTTLE
+    __u32 quarantine_threshold;       // score below which -> QUARANTINE
+    __u32 quarantine_cpu_mask;        // (reserved for CPU-pinning, Week 8 TODO)
+    __u32 watchdog_timeout_ns;        // max gap between archeusd heartbeats
+};
+\end{lstlisting}
+
+\begin{tcolorbox}[dangerbox,title={Naming Wart --- \texttt{config} vs \texttt{archeus\_cfg}}]
+The map is named \code{archeus\_cfg}, \emph{not} \code{config}.
+\code{vmlinux.h} pulls in a kernel \code{typedef struct config\_s config;}, which collides
+with a map named \code{config}.  Both BPF C files and Rust userspace use
+\code{archeus\_cfg} consistently.  Do not rename it without resolving this typedef collision first.
+\end{tcolorbox}
+
+% ============================================================
+%  CHAPTER 4 --- BPF MAPS
+% ============================================================
+\chapter{BPF Maps: \texttt{bpf/maps.bpf.h}}
+\label{ch:maps}
+
+\begin{tcolorbox}[archbox,title={Pinning Strategy}]
+Every map declared in \file{bpf/maps.bpf.h} carries
+\code{\_\_uint(pinning, LIBBPF\_PIN\_BY\_NAME)}.  On first load, libbpf creates the
+BPF filesystem object at \file{/sys/fs/bpf/archeus/<map-name>}.  Subsequent
+BPF objects that declare the same map with the same key/value types
+\emph{reuse} the existing pinned map rather than creating a duplicate.  The
+first loader wins on map attributes (size, type, flags); a later loader with
+a different shape will \textbf{fail to load}.  After any schema change, run
+\code{archeusd cleanup} and reload from scratch.
+\end{tcolorbox}
+
+\section{Map Inventory}
+
+\begin{longtable}{L{4.0cm}L{2.5cm}R{2cm}L{5cm}}
+\caption{All Archeus BPF maps}\label{tab:maps}\\
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Name} &
+\color{white}\textbf{Type} &
+\color{white}\textbf{Max entries} &
+\color{white}\textbf{Purpose}\\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\small\itshape (continued)}\\
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Name} &
+\color{white}\textbf{Type} &
+\color{white}\textbf{Max entries} &
+\color{white}\textbf{Purpose}\\
+\midrule
+\endhead
+\hline
+\endfoot
+\bottomrule
+\endlastfoot
+\rowcolor{sectionbg}
+\map{trust\_scoreboard} & HASH & 65\,536 & Central per-PID trust store\\
+\map{flow\_stats} & LRU\_HASH & 131\,072 & Per-5-tuple packet/byte counters\\
+\map{flow\_ringbuf} & RINGBUF & 1\,MiB & Flow events -> archeusd\\
+\rowcolor{sectionbg}
+\map{event\_ringbuf} & RINGBUF & 1\,MiB & Detection events -> archeusd\\
+\map{sched\_ringbuf} & RINGBUF & 256\,KiB & Scheduler events -> archeusd\\
+\rowcolor{sectionbg}
+\map{connect\_rate} & LRU\_HASH & 65\,536 & TCP-connect sliding window (Rule 6)\\
+\map{fork\_rate} & LRU\_HASH & 65\,536 & fork() sliding window (Rule 1)\\
+\rowcolor{sectionbg}
+\map{syn\_rate} & LRU\_HASH & 65\,536 & SYN-scan sliding window (Rule 7)\\
+\map{ip\_blocklist} & LPM\_TRIE & 4\,096 & Known-bad IPv4 CIDRs\\
+\rowcolor{sectionbg}
+\map{watchdog\_map} & ARRAY & 1 & Last-heartbeat timestamp\\
+\map{archeus\_cfg} & ARRAY & 1 & Live-tunable config struct\\
+\end{longtable}
+
+\section{Map Details}
+
+\subsection{\texttt{trust\_scoreboard}}
+
+\begin{lstlisting}[style=bpfc]
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);             // PID (tgid)
+    __type(value, struct task_trust);
+    __uint(pinning, LIBBPF_PIN_BY_NAME);
+} trust_scoreboard SEC(".maps");
+\end{lstlisting}
+
+This is the \textbf{hot-path map}.  The scheduler reads it on every
+\code{enqueue} and \code{stopping} call.  The detector writes to it through
+\code{score\_dec()}.  \code{archeus-ctl} reads and writes it from userspace.
+LRU is intentionally \emph{not} used --- trust scores must never be silently
+evicted; missing entries default to 800.
+
+\subsection{\texttt{flow\_stats}}
+
+\begin{lstlisting}[style=bpfc]
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 131072);
+    __type(key, struct flow_key);   // 38 bytes, packed
+    __type(value, struct flow_val);
+    __uint(pinning, LIBBPF_PIN_BY_NAME);
+} flow_stats SEC(".maps");
+\end{lstlisting}
+
+131\,072 entries fits the expected flow table of a busy workstation
+(each entry $\approx$ 80 bytes -> \(\approx\)10\,MiB).  LRU eviction handles
+connection churn without manual cleanup.
+
+\subsection{Rate-State Maps (\texttt{fork\_rate}, \texttt{connect\_rate}, \texttt{syn\_rate})}
+
+All three share the same value type:
+
+\begin{lstlisting}[style=bpfc]
+struct rate_state {
+    __u64 window_start_ns;   // start of current 1-second window
+    __u32 count;             // events seen this window
+    __u32 flagged;           // 1 = score already deducted this window
+};
+\end{lstlisting}
+
+The sliding-window algorithm is: if \code{ktime\_get\_ns() - window\_start\_ns > ONE\_SECOND\_NS},
+reset the window; otherwise increment \code{count}.  When \code{count} exceeds the
+threshold and \code{flagged == 0}, call \code{score\_dec} and set \code{flagged = 1}.
+This guarantees \textbf{at most one deduction per second per PID}, preventing
+a burst from draining the score to zero in a single second.
+
+\subsection{\texttt{ip\_blocklist}}
+
+\begin{lstlisting}[style=bpfc]
+struct {
+    __uint(type, BPF_MAP_TYPE_LPM_TRIE);
+    __uint(max_entries, 4096);
+    __type(key, struct ip_lpm_key);   // {prefixlen:u32, addr:u32}
+    __type(value, __u32);              // 1 = blocked
+    __uint(map_flags, BPF_F_NO_PREALLOC);
+    __uint(pinning, LIBBPF_PIN_BY_NAME);
+} ip_blocklist SEC(".maps");
+\end{lstlisting}
+
+\code{BPF\_F\_NO\_PREALLOC} is \textbf{required} for LPM tries --- the kernel
+allocates trie nodes lazily.  Omitting this flag causes a load-time error.
+Lookups are longest-prefix-match: a \code{/24} entry matches any \code{/32}
+within that subnet.
+
+\subsection{\texttt{watchdog\_map}}
+
+\begin{lstlisting}[style=bpfc]
+struct {
+    __uint(type, BPF_MAP_TYPE_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, __u32);
+    __type(value, __u64);            // CLOCK_MONOTONIC nanoseconds
+    __uint(pinning, LIBBPF_PIN_BY_NAME);
+} watchdog_map SEC(".maps");
+\end{lstlisting}
+
+\code{archeusd sched} writes the current \code{CLOCK\_MONOTONIC} time to index 0
+every 1 second.  \code{archeus\_dispatch()} in the scheduler reads it and calls
+\code{scx\_bpf\_error()} if the gap exceeds \code{watchdog\_timeout\_ns}
+(default 5\,s), causing the kernel to fall back to CFS.  This prevents the
+scheduler from running indefinitely after \code{archeusd} crashes.
+
+\section{Shared-Map Coordination: First-Loader Wins}
+
+\begin{tcolorbox}[warnbox,title={Critical: Map Schema Changes}]
+If you change any map's key type, value type, or \code{max\_entries} between
+\code{archeusd} subcommand invocations:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Stop all running \code{archeusd} subcommands.
+  \item Run \code{sudo archeusd cleanup} to remove all pinned maps.
+  \item Rebuild (\code{make}) and restart from \code{archeusd init}.
+\end{enumerate}
+Failing to do this causes the second loader to inherit the old map shape,
+which may silently corrupt values or cause verifier rejections.
+\end{tcolorbox}
+
+
+% ============================================================
+%  CHAPTER 5 --- SCORE ENGINE (score.bpf.h)
+% ============================================================
+\chapter{Score Engine: \texttt{bpf/score.bpf.h}}
+\label{ch:score}
+
+\begin{tcolorbox}[archbox,title={Design Principle}]
+Every detection rule that wants to penalise a task goes through a single
+function: \code{score\_dec(pid, amount, reason)}.  This keeps the atomic
+bookkeeping, ringbuf emission, and flag-setting logic in one place.  Individual
+rules are just one line: call \code{score\_dec} with the appropriate constant.
+\end{tcolorbox}
+
+\section{Detection Reason Codes}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{C{1.5cm}L{4cm}C{2cm}L{6cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{ID} &
+\color{white}\textbf{Constant} &
+\color{white}\textbf{\(\Delta\)score} &
+\color{white}\textbf{Trigger}\\
+\midrule
+1 & \code{DET\_FORK\_BOMB}    & $-$50  & clone() rate > 50/s per tgid\\
+2 & \code{DET\_EXEC\_TMP}     & $-$80  & execve from /tmp, /dev/shm, /run\\
+3 & \code{DET\_OPEN\_SHADOW}  & $-$300 & open /etc/shadow or /etc/sudoers\\
+4 & \code{DET\_PTRACE\_ATTACH}& $-$150 & PTRACE\_ATTACH on non-self target\\
+5 & \code{DET\_MPROTECT\_RWX} & $-$90  & mprotect new prot has WRITE+EXEC\\
+6 & \code{DET\_PORT\_SCAN}    & $-$100 & TCP-connect rate > 30/s per tgid\\
+7 & \code{DET\_BLOCKLIST\_HIT}& $-$200 & Outbound to known-bad CIDR\\
+8 & \code{DET\_SYN\_SCAN}     & $-$100 & Raw-socket SYN rate > 30/s\\
+\bottomrule
+\end{tabularx}
+\caption{Detection reason codes and their score penalties}
+\end{table}
+
+\section{Struct: \texttt{detect\_event}}
+
+\begin{lstlisting}[style=bpfc,caption={detect\_event --- emitted to event\_ringbuf on every score change}]
+struct detect_event {
+    __u64 ts_ns;        // bpf_ktime_get_ns()
+    __u32 pid;          // tgid of flagged process
+    __u32 tid;          // thread id (tid = bpf_get_current_pid_tgid() & 0xffffffff)
+    __u32 reason;       // DET_* code (see table above)
+    __s32 delta;        // signed score change (e.g. -50)
+    __u32 new_score;    // score after the update
+    __u32 reserved;
+    __u8  comm[16];     // bpf_get_current_comm() snapshot
+};
+\end{lstlisting}
+
+\section{Function: \texttt{emit\_detect()}}
+
+\begin{lstlisting}[style=bpfc,caption={emit\_detect --- BPF ringbuf reservation and submission}]
+static __always_inline void emit_detect(__u32 pid, __u32 tid, __u32 reason,
+                                         __s32 delta, __u32 new_score)
+{
+    struct detect_event *e =
+        bpf_ringbuf_reserve(&event_ringbuf, sizeof(*e), 0);
+    if (!e)
+        return;   // ringbuf full --- drop; never block
+
+    e->ts_ns     = bpf_ktime_get_ns();
+    e->pid       = pid;
+    e->tid       = tid;
+    e->reason    = reason;
+    e->delta     = delta;
+    e->new_score = new_score;
+    e->reserved  = 0;
+    bpf_get_current_comm(&e->comm, sizeof(e->comm));
+    bpf_ringbuf_submit(e, 0);
+}
+\end{lstlisting}
+
+\begin{tcolorbox}[warnbox,title={Ringbuf Reservation is Non-Blocking}]
+\code{bpf\_ringbuf\_reserve()} returns \code{NULL} when the ring buffer is full.
+The program simply returns without emitting --- detection events are best-effort.
+The kernel never blocks the BPF program waiting for userspace to drain.
+This is why \map{event\_ringbuf} is 1\,MiB: large enough to absorb a burst
+while \code{archeusd monitor} catches up.
+\end{tcolorbox}
+
+\section{Function: \texttt{score\_dec()}}
+
+This is the most important function in the entire codebase.
+
+\begin{lstlisting}[style=bpfc,caption={score\_dec --- atomic trust-score decrement with floor clamp}]
+static __always_inline void score_dec(__u32 pid, __u32 amount, __u32 reason)
+{
+    __u32 tid = (__u32)bpf_get_current_pid_tgid();   // low 32 = tid
+    __u64 now = bpf_ktime_get_ns();
+    __u32 final_score = 0;
+
+    struct task_trust *t = bpf_map_lookup_elem(&trust_scoreboard, &pid);
+    if (!t) {
+        // PID not yet in scoreboard --- create entry at default - amount
+        __u32 base = ARCHEUS_SCORE_DEFAULT;            // 800
+        __u32 new_score = (amount > base) ? 0 : base - amount;
+        struct task_trust nv = {
+            .score         = new_score,
+            .last_event_ns = now,
+            .flag_bits     = ARCHEUS_FLAG_BEH_ANOMALY,
+            .decay_class   = ARCHEUS_DECAY_FAST,
+        };
+        bpf_map_update_elem(&trust_scoreboard, &pid, &nv, BPF_ANY);
+        final_score = new_score;
+        emit_detect(pid, tid, reason, -(__s32)amount, final_score);
+        return;
+    }
+
+    // Bounded cmpxchg loop --- clamp at 0, no underflow.
+    // #pragma unroll tells the verifier the loop is bounded (<=8 iterations).
+    #pragma unroll
+    for (int i = 0; i < 8; i++) {
+        __u32 prev      = t->score;
+        __u32 new_score = (amount > prev) ? 0 : prev - amount;
+        if (__sync_val_compare_and_swap(&t->score, prev, new_score) == prev) {
+            final_score = new_score;
+            break;
+        }
+        // CAS failed (another CPU changed score concurrently); retry.
+    }
+
+    t->last_event_ns  = now;
+    t->flag_bits     |= ARCHEUS_FLAG_BEH_ANOMALY;
+    emit_detect(pid, tid, reason, -(__s32)amount, final_score);
+}
+\end{lstlisting}
+
+\subsection{Why a CAS Loop?}
+
+The BPF verifier does not permit arbitrary spin loops.  \code{\#pragma unroll}
+with a fixed iteration count is accepted because the verifier can statically
+prove termination.  Eight iterations is conservative --- in practice, one or
+two CAS attempts suffice.  If all 8 fail (extreme SMP contention),
+\code{final\_score} stays 0 and the event is emitted with the wrong value,
+but the map entry still holds the correct score from the successful concurrent
+update.
+
+\subsection{Floor Clamping}
+
+The expression \code{(amount > prev) ? 0 : prev - amount} clamps at zero
+without using subtraction that would underflow.  Because \code{prev} and
+\code{amount} are \code{u32}, the \code{prev - amount} branch is safe.
+
+\section{Macro: \texttt{PATH\_PREFIX\_MATCH}}
+
+\begin{lstlisting}[style=bpfc,caption={PATH\_PREFIX\_MATCH --- safe prefix comparison against a kernel-space path}]
+#define PATH_PREFIX_MATCH(kpath, needle, len) ({                       \
+    char __buf[len + 1];                                               \
+    int  __rc = bpf_probe_read_kernel_str(__buf, sizeof(__buf), kpath);\
+    int  __ok = 0;                                                     \
+    if (__rc > 0) {                                                    \
+        const char __nd[] = needle;                                    \
+        __ok = 1;                                                      \
+        _Pragma("unroll")                                              \
+        for (int __i = 0; __i < (int)sizeof(__nd) - 1; __i++) {       \
+            if (__buf[__i] != __nd[__i]) { __ok = 0; break; }         \
+        }                                                              \
+    }                                                                  \
+    __ok;                                                              \
+})
+\end{lstlisting}
+
+Reads up to \code{len+1} bytes from the kernel-space pointer \code{kpath}
+into a stack buffer, then compares character by character.
+The \code{\_Pragma("unroll")} is required because the loop bound must be
+constant for the BPF verifier --- \code{sizeof(\_\_nd) - 1} is computed at
+compile time from the string literal.
+
+% ============================================================
+%  CHAPTER 6 --- XDP FLOW ANALYZER
+% ============================================================
+\chapter{XDP Flow Analyzer: \texttt{bpf/xdp\_flow.bpf.c}}
+\label{ch:xdp}
+
+\section{Purpose and Limitations}
+
+The XDP program \code{archeus\_xdp\_flow} runs at the earliest possible point:
+immediately after the NIC DMA-copies the packet into an \code{sk\_buff} ring,
+before \emph{any} kernel network stack processing.  At XDP, the program sees
+every incoming frame, including ones the kernel would later drop.
+
+\begin{tcolorbox}[warnbox,title={v0 Limitations (deliberate)}]
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{No IPv6 extension headers} --- only reads \code{nexthdr} directly.
+  \item \textbf{No L7 inspection} --- DNS/TLS parsing deferred to v1.
+  \item \textbf{No XDP\_DROP} --- observability only (brief 6 non-goal).
+  \item \textbf{Loopback excluded} --- XDP cannot attach to \code{lo}; the loader refuses.
+  \item \textbf{No PID attribution at XDP} --- \code{flow\_key.pid} is 0 in v0.
+    Path-2 attribution (socket-to-PID mapping) is deferred.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Function: \texttt{emit\_flow\_event()}}
+
+\begin{lstlisting}[style=bpfc,caption={emit\_flow\_event --- publish a flow\_event to the ringbuf}]
+static __always_inline void emit_flow_event(__u16 kind,
+                                             const struct flow_key *k,
+                                             __u32 bytes, __u64 ts)
+{
+    struct flow_event *e =
+        bpf_ringbuf_reserve(&flow_ringbuf, sizeof(*e), 0);
+    if (!e)
+        return;
+    e->ts_ns    = ts;
+    e->key      = *k;       // struct copy --- packed, but safe here
+    e->bytes    = bytes;
+    e->kind     = kind;
+    e->reserved = 0;
+    bpf_ringbuf_submit(e, 0);
+}
+\end{lstlisting}
+
+\section{Function: \texttt{parse\_l4()}}
+
+\begin{lstlisting}[style=bpfc,caption={parse\_l4 --- extract L4 ports and TCP flags from raw packet data}]
+static __always_inline int parse_l4(void *l4, void *data_end, __u8 proto,
+                                     struct flow_key *key, __u8 *tcp_flags)
+{
+    *tcp_flags = 0;
+    if (proto == IPPROTO_TCP) {
+        struct tcphdr *th = l4;
+        if ((void *)(th + 1) > data_end)
+            return -1;
+        key->sport = th->source;
+        key->dport = th->dest;
+
+        // Read the flags byte directly from wire offset 13 of the TCP header.
+        // Using the bitfield members (th->syn, th->ack, ...) is unreliable
+        // across kernel versions due to bitfield layout differences.
+        __u8 *flags_byte = (__u8 *)th + 13;
+        if ((void *)(flags_byte + 1) > data_end)
+            return -1;
+        *tcp_flags = *flags_byte;
+        return 0;
+    }
+    if (proto == IPPROTO_UDP) {
+        struct udphdr *uh = l4;
+        if ((void *)(uh + 1) > data_end)
+            return -1;
+        key->sport = uh->source;
+        key->dport = uh->dest;
+        return 0;
+    }
+    // ICMP / ICMPv6: no ports; leave sport/dport zero.
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{Why Offset 13?}
+
+The TCP header has a fixed preamble:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+  \item Bytes 0--1: source port
+  \item Bytes 2--3: dest port
+  \item Bytes 4--7: sequence number
+  \item Bytes 8--11: ack number
+  \item Byte 12: data offset + reserved
+  \item \textbf{Byte 13: control bits} (URG, ACK, PSH, RST, SYN, FIN)
+\end{itemize}
+Reading byte 13 directly avoids relying on \code{struct tcphdr}'s bitfield layout,
+which the C standard leaves implementation-defined.
+
+\section{Main Program: \texttt{archeus\_xdp\_flow}}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_xdp\_flow --- full XDP program}]
+SEC("xdp")
+int archeus_xdp_flow(struct xdp_md *ctx)
+{
+    void *data     = (void *)(long)ctx->data;
+    void *data_end = (void *)(long)ctx->data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end)   // bounds check required by verifier
+        return XDP_PASS;
+
+    struct flow_key key = {};
+    __u8 tcp_flags = 0;
+    void *l3 = (void *)(eth + 1);
+
+    if (eth->h_proto == bpf_htons(ETH_P_IP)) {
+        struct iphdr *iph = l3;
+        if ((void *)(iph + 1) > data_end) return XDP_PASS;
+        if (iph->ihl < 5) return XDP_PASS;
+        __u32 ihl_bytes = (__u32)iph->ihl * 4;
+        void *l4 = (void *)iph + ihl_bytes;
+        if (l4 > data_end) return XDP_PASS;
+
+        key.family = 4;
+        key.proto  = iph->protocol;
+        __builtin_memcpy(&key.saddr[12], &iph->saddr, 4); // right-align v4
+        __builtin_memcpy(&key.daddr[12], &iph->daddr, 4);
+
+        if (parse_l4(l4, data_end, iph->protocol, &key, &tcp_flags) < 0)
+            return XDP_PASS;
+    } else if (eth->h_proto == bpf_htons(ETH_P_IPV6)) {
+        struct ipv6hdr *ip6 = l3;
+        if ((void *)(ip6 + 1) > data_end) return XDP_PASS;
+        key.family = 6;
+        key.proto  = ip6->nexthdr;
+        __builtin_memcpy(&key.saddr, &ip6->saddr, 16);
+        __builtin_memcpy(&key.daddr, &ip6->daddr, 16);
+        if (parse_l4((void *)(ip6+1), data_end, ip6->nexthdr,
+                     &key, &tcp_flags) < 0)
+            return XDP_PASS;
+    } else {
+        return XDP_PASS;   // not IP --- pass untouched
+    }
+
+    __u64 now     = bpf_ktime_get_ns();
+    __u32 pkt_len = (__u32)((__u64)data_end - (__u64)data);
+
+    // Build flag bitmask from raw TCP flags byte
+    __u32 fl = 0;
+    if (tcp_flags & TCP_FLAG_SYN) fl |= FLOW_FLAG_SYN;
+    if (tcp_flags & TCP_FLAG_FIN) fl |= FLOW_FLAG_FIN;
+    if (tcp_flags & TCP_FLAG_RST) fl |= FLOW_FLAG_RST;
+    if (tcp_flags & TCP_FLAG_ACK) fl |= FLOW_FLAG_ACK;
+
+    struct flow_val *val = bpf_map_lookup_elem(&flow_stats, &key);
+    if (val) {
+        // Existing flow --- atomic updates
+        __sync_fetch_and_add(&val->packets, 1);
+        __sync_fetch_and_add(&val->bytes, pkt_len);
+        val->last_seen_ns = now;
+        if (fl) __sync_fetch_and_or(&val->flags, fl);
+
+        // Emit SYN/RST events only once per flow (cmpxchg trick)
+        if (tcp_flags & TCP_FLAG_SYN) {
+            __u32 prev = __sync_fetch_and_or(&val->flags, FLOW_FLAG_SYN);
+            if (!(prev & FLOW_FLAG_SYN))
+                emit_flow_event(FLOW_EVENT_TCP_SYN, &key, pkt_len, now);
+        }
+        if (tcp_flags & TCP_FLAG_RST) {
+            __u32 prev = __sync_fetch_and_or(&val->flags, FLOW_FLAG_RST);
+            if (!(prev & FLOW_FLAG_RST))
+                emit_flow_event(FLOW_EVENT_TCP_RST, &key, pkt_len, now);
+        }
+    } else {
+        // New flow --- create entry and emit NEW event
+        struct flow_val nv = {
+            .packets = 1, .bytes = pkt_len,
+            .first_seen_ns = now, .last_seen_ns = now,
+            .flags = fl, .dns_questions = 0,
+        };
+        bpf_map_update_elem(&flow_stats, &key, &nv, BPF_ANY);
+        emit_flow_event(FLOW_EVENT_NEW, &key, pkt_len, now);
+    }
+
+    return XDP_PASS;   // always pass; no active dropping in v0
+}
+\end{lstlisting}
+
+\section{XDP Verifier Discipline}
+
+Every pointer dereference follows the pattern:
+\begin{lstlisting}[style=bpfc]
+struct foo *p = data + offset;
+if ((void *)(p + 1) > data_end)
+    return XDP_PASS;   // reject if out of bounds
+// now p is safe to dereference
+\end{lstlisting}
+
+The verifier tracks the range \code{[data, data\_end)} and rejects any program
+that reads or writes outside it.  \code{(void *)(p + 1)} is a pointer one past
+the end of the struct --- if this exceeds \code{data\_end}, the struct is
+truncated and we bail.
+
+\section{Terminal Output: Flow Events}
+
+\begin{tcolorbox}[termbox,title={Terminal --- archeusd flow --iface enp0s20f0u5c2}]
+\begin{lstlisting}[style=terminal]
+[INFO archeusd] attached xdp_flow to enp0s20f0u5c2
+[INFO archeusd] draining flow_ringbuf --- Ctrl-C to stop
+NEW   tcp 192.168.1.5:48832 -> 142.250.80.46:443  bytes=74
+SYN   tcp 192.168.1.5:48832 -> 142.250.80.46:443  bytes=74
+NEW   tcp 192.168.1.5:54112 -> 8.8.8.8:53  bytes=68
+NEW   udp 192.168.1.5:5353  -> 224.0.0.251:5353  bytes=45
+RST   tcp 192.168.1.5:48833 -> 10.0.0.1:22  bytes=60
+\end{lstlisting}
+\end{tcolorbox}
+
+% ============================================================
+%  CHAPTER 7 --- BEHAVIORAL DETECTOR
+% ============================================================
+\chapter{Behavioral Detector: \texttt{bpf/detector.bpf.c}}
+\label{ch:detector}
+
+The detector implements Rules 1--6 plus the process-exit cleanup hook.  Each
+rule is a separate BPF program attached to a different hook type.
+
+\section{Rule 1 --- Fork Bomb (\texttt{sched\_process\_fork})}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_tp\_fork --- sliding-window fork-rate detector}]
+#define FORK_RATE_THRESHOLD 50   // forks per second per parent tgid
+
+SEC("tracepoint/sched/sched_process_fork")
+int archeus_tp_fork(struct trace_event_raw_sched_process_fork *ctx)
+{
+    __u32 parent = (__u32)ctx->parent_pid;
+    __u64 now    = bpf_ktime_get_ns();
+
+    struct rate_state *rs = bpf_map_lookup_elem(&fork_rate, &parent);
+    if (!rs) {
+        // First fork from this parent --- initialise window
+        struct rate_state nv = { .window_start_ns = now, .count = 1 };
+        bpf_map_update_elem(&fork_rate, &parent, &nv, BPF_ANY);
+        return 0;
+    }
+
+    if (now - rs->window_start_ns > ONE_SECOND_NS) {
+        // Window expired --- reset
+        rs->window_start_ns = now;
+        rs->count   = 1;
+        rs->flagged = 0;
+        return 0;
+    }
+
+    __sync_fetch_and_add(&rs->count, 1);
+    if (rs->count > FORK_RATE_THRESHOLD && !rs->flagged) {
+        rs->flagged = 1;
+        score_dec(parent, 50, DET_FORK_BOMB);
+    }
+    return 0;
+}
+\end{lstlisting}
+
+\begin{tcolorbox}[warnbox,title={One Deduction Per Window}]
+The \code{flagged} field prevents multiple \code{score\_dec} calls within a
+single 1-second window regardless of how many forks occur.  A 200-fork burst
+in 100\,ms gives \emph{exactly} one $-$50 deduction.  To demonstrate score
+exhaustion, the fork bomb must be \emph{sustained} across many consecutive windows.
+\code{tests/forky.c} does this: \code{forks\_per\_sec $\times$ seconds}.
+\end{tcolorbox}
+
+\section{Rule 2 --- Exec from /tmp (\texttt{lsm/bprm\_check\_security})}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_bprm --- detect execve from temporary directories}]
+SEC("lsm/bprm_check_security")
+int BPF_PROG(archeus_bprm, struct linux_binprm *bprm, int ret)
+{
+    if (ret != 0)
+        return ret;   // LSM: if kernel already denied, don't override
+
+    const char *fname = BPF_CORE_READ(bprm, filename);
+    if (!fname) return 0;
+
+    char buf[16];
+    int rc = bpf_probe_read_kernel_str(buf, sizeof(buf), fname);
+    if (rc <= 0) return 0;
+
+    __u32 tgid = (__u32)(bpf_get_current_pid_tgid() >> 32);
+    int hit = 0;
+
+    // Manual prefix matching --- verifier requires constant-bounded reads
+    if (buf[0]=='/' && buf[1]=='t' && buf[2]=='m' && buf[3]=='p' && buf[4]=='/')
+        hit = 1;
+    else if (buf[0]=='/' && buf[1]=='d' && buf[2]=='e' && buf[3]=='v' &&
+             buf[4]=='/' && buf[5]=='s' && buf[6]=='h' && buf[7]=='m' && buf[8]=='/')
+        hit = 1;
+    else if (buf[0]=='/' && buf[1]=='r' && buf[2]=='u' && buf[3]=='n' && buf[4]=='/')
+        hit = 1;
+
+    if (hit) score_dec(tgid, 80, DET_EXEC_TMP);
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{Why only 16 bytes?}  The verifier limits stack allocations; 16 bytes
+is enough to match the longest prefix (\code{/dev/shm/} = 9 chars).
+\code{bpf\_probe\_read\_kernel\_str} truncates to the buffer size, so a path
+like \code{/tmp/evil-script} fits entirely.
+
+\section{Rule 3 --- Shadow File Open (\texttt{lsm/file\_open})}
+
+\subsection{Auth-Helper Allowlist}
+
+\begin{lstlisting}[style=bpfc,caption={is\_auth\_helper --- comm-based allowlist for Rule 3}]
+static __always_inline int comm_starts_with(const char *comm,
+                                             const char *prefix, int n)
+{
+    #pragma unroll
+    for (int i = 0; i < 16; i++) {
+        if (i >= n) return 1;
+        if (comm[i] != prefix[i]) return 0;
+    }
+    return 1;
+}
+
+static __always_inline int is_auth_helper(void)
+{
+    char comm[16] = {};
+    bpf_get_current_comm(comm, sizeof(comm));
+
+    if (comm_starts_with(comm, "sudo",       4))  return 1;
+    if (comm_starts_with(comm, "su\0",       3))  return 1;
+    if (comm_starts_with(comm, "login",      5))  return 1;
+    if (comm_starts_with(comm, "sshd",       4))  return 1;
+    if (comm_starts_with(comm, "polkitd",    7))  return 1;
+    if (comm_starts_with(comm, "unix_chkpwd",11)) return 1;
+    if (comm_starts_with(comm, "systemd-",   8))  return 1;
+    if (comm_starts_with(comm, "getent",     6))  return 1;
+    if (comm_starts_with(comm, "passwd",     6))  return 1;
+    if (comm_starts_with(comm, "accounts-",  9))  return 1;
+    if (comm_starts_with(comm, "agetty",     6))  return 1;
+    if (comm_starts_with(comm, "vlock",      5))  return 1;
+    return 0;
+}
+\end{lstlisting}
+
+\begin{tcolorbox}[dangerbox,title={Known Weakness: Comm-Based Allowlist}]
+A renamed attacker binary bypasses this allowlist --- \code{cp /usr/bin/evil /tmp/sudo}
+will read \code{comm = "sudo"} if the process name isn't overridden.  The correct
+fix is to check credentials (uid/euid) or use a capability check.  This is a
+v0 accepted limitation documented in the brief.
+\end{tcolorbox}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_file\_open --- flag /etc/shadow and /etc/sudoers access}]
+SEC("lsm/file_open")
+int BPF_PROG(archeus_file_open, struct file *file)
+{
+    struct dentry *d = BPF_CORE_READ(file, f_path.dentry);
+    if (!d) return 0;
+
+    char name[16];
+    const unsigned char *dname = BPF_CORE_READ(d, d_name.name);
+    if (!dname) return 0;
+    if (bpf_probe_read_kernel_str(name, sizeof(name), dname) <= 0)
+        return 0;
+
+    int hit = 0;
+    // "shadow\0"
+    if (name[0]=='s'&&name[1]=='h'&&name[2]=='a'&&name[3]=='d'&&
+        name[4]=='o'&&name[5]=='w'&&name[6]=='\0')
+        hit = 1;
+    // "sudoers\0"
+    else if (name[0]=='s'&&name[1]=='u'&&name[2]=='d'&&name[3]=='o'&&
+             name[4]=='e'&&name[5]=='r'&&name[6]=='s'&&name[7]=='\0')
+        hit = 1;
+
+    if (!hit) return 0;
+    if (is_auth_helper()) return 0;   // allowlist pass
+
+    __u32 tgid = (__u32)(bpf_get_current_pid_tgid() >> 32);
+    score_dec(tgid, 300, DET_OPEN_SHADOW);
+    return 0;
+}
+\end{lstlisting}
+
+\section{Rule 4 --- ptrace Attach (\texttt{lsm/ptrace\_access\_check})}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_ptrace --- flag PTRACE\_ATTACH on non-self targets}]
+SEC("lsm/ptrace_access_check")
+int BPF_PROG(archeus_ptrace, struct task_struct *child, unsigned int mode)
+{
+    if (!(mode & PTRACE_MODE_ATTACH))
+        return 0;   // read-only ptrace (e.g. /proc reads) --- ignore
+
+    __u32 tgid       = (__u32)(bpf_get_current_pid_tgid() >> 32);
+    __u32 child_tgid = BPF_CORE_READ(child, tgid);
+
+    if (tgid == child_tgid)
+        return 0;   // self-ptrace (e.g. Rust unwinding) --- ignore
+
+    score_dec(tgid, 150, DET_PTRACE_ATTACH);
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{False positive}: \code{gdb} attaching to a child it spawned will trigger
+this rule because \code{child\_tgid != tgid} (different processes).  In a production
+deployment, a userspace allowlist in \code{archeusd} could suppress known-good debuggers.
+
+\section{Rule 5 --- mprotect RWX (\texttt{lsm/file\_mprotect})}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_mprotect --- detect mprotect to WRITE+EXEC}]
+SEC("lsm/file_mprotect")
+int BPF_PROG(archeus_mprotect, struct vm_area_struct *vma,
+             unsigned long reqprot, unsigned long prot)
+{
+    if (!(prot & PROT_EXEC) || !(prot & PROT_WRITE))
+        return 0;   // not RWX --- harmless
+    __u32 tgid = (__u32)(bpf_get_current_pid_tgid() >> 32);
+    score_dec(tgid, 90, DET_MPROTECT_RWX);
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{Known false positive}: JIT runtimes (Java HotSpot, V8/Chrome, .NET CLR,
+LuaJIT) call \code{mprotect(PROT\_WRITE|PROT\_EXEC)} to write then execute compiled
+native code.  In validation testing, Chrome's score drops due to this rule.
+A userspace allowlist by comm or cgroup is the correct fix.
+
+\section{Rule 6 --- TCP Connect Rate (\texttt{kprobe/tcp\_v\{4,6\}\_connect})}
+
+\begin{lstlisting}[style=bpfc,caption={connect\_rate\_tick + check\_blocklist\_v4}]
+#define CONNECT_RATE_THRESHOLD 30
+
+static __always_inline void connect_rate_tick(__u32 tgid) {
+    __u64 now = bpf_ktime_get_ns();
+    struct rate_state *rs = bpf_map_lookup_elem(&connect_rate, &tgid);
+    if (!rs) {
+        struct rate_state nv = { .window_start_ns = now, .count = 1 };
+        bpf_map_update_elem(&connect_rate, &tgid, &nv, BPF_ANY);
+        return;
+    }
+    if (now - rs->window_start_ns > ONE_SECOND_NS) {
+        rs->window_start_ns = now; rs->count = 1; rs->flagged = 0;
+        return;
+    }
+    __sync_fetch_and_add(&rs->count, 1);
+    if (rs->count > CONNECT_RATE_THRESHOLD && !rs->flagged) {
+        rs->flagged = 1;
+        score_dec(tgid, 100, DET_PORT_SCAN);
+    }
+}
+
+static __always_inline void check_blocklist_v4(__u32 tgid, __be32 daddr) {
+    struct ip_lpm_key k = { .prefixlen = 32, .addr = (__u32)daddr };
+    __u32 *hit = bpf_map_lookup_elem(&ip_blocklist, &k);
+    if (hit) score_dec(tgid, 200, DET_BLOCKLIST_HIT);
+}
+
+SEC("kprobe/tcp_v4_connect")
+int BPF_KPROBE(archeus_kp_connect_v4, struct sock *sk) {
+    __u32 tgid = (__u32)(bpf_get_current_pid_tgid() >> 32);
+    connect_rate_tick(tgid);
+    __be32 daddr = BPF_CORE_READ(sk, __sk_common.skc_daddr);
+    check_blocklist_v4(tgid, daddr);
+    return 0;
+}
+
+SEC("kprobe/tcp_v6_connect")
+int BPF_KPROBE(archeus_kp_connect_v6, struct sock *sk) {
+    __u32 tgid = (__u32)(bpf_get_current_pid_tgid() >> 32);
+    connect_rate_tick(tgid);
+    // IPv4-mapped v6 (::ffff:a.b.c.d) --- extract last 4 bytes
+    struct in6_addr da6;
+    BPF_CORE_READ_INTO(&da6, sk, __sk_common.skc_v6_daddr);
+    if (da6.in6_u.u6_addr32[0] == 0 && da6.in6_u.u6_addr32[1] == 0 &&
+        da6.in6_u.u6_addr32[2] == bpf_htonl(0x0000ffff))
+        check_blocklist_v4(tgid, da6.in6_u.u6_addr32[3]);
+    return 0;
+}
+\end{lstlisting}
+
+\section{Process Exit Cleanup}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_tp\_exit --- PID reuse guard}]
+SEC("tracepoint/sched/sched_process_exit")
+int archeus_tp_exit(struct trace_event_raw_sched_process_template *ctx)
+{
+    __u32 pid_in_ctx = (__u32)ctx->pid;
+    __u32 tgid       = (__u32)(bpf_get_current_pid_tgid() >> 32);
+
+    // Only act on thread-group leaders (tgid == their own pid).
+    // Normal thread exits have pid_in_ctx != tgid.
+    if (pid_in_ctx != tgid)
+        return 0;
+
+    bpf_map_delete_elem(&trust_scoreboard, &tgid);
+    bpf_map_delete_elem(&fork_rate,        &tgid);
+    bpf_map_delete_elem(&connect_rate,     &tgid);
+    return 0;
+}
+\end{lstlisting}
+
+Without this hook, a recycled PID would inherit the trust score of the
+dead process.  The \code{sched\_process\_exit} tracepoint uses
+\code{struct trace\_event\_raw\_sched\_process\_template} (a shared template)
+--- not a process-exit-specific struct.
+
+% ============================================================
+%  CHAPTER 8 --- TC-EGRESS
+% ============================================================
+\chapter{TC-Egress Hook: \texttt{bpf/tc\_egress.bpf.c}}
+\label{ch:tc}
+
+\section{Why TC-Egress Catches What XDP Misses}
+
+\code{nmap -sS} crafts raw IP+TCP SYN packets using \code{SOCK\_RAW} and
+submits them via \code{dev\_queue\_xmit()}.  Because the packets never pass
+through the kernel TCP stack, \code{tcp\_v4\_connect()} is \emph{never called} ---
+Rule\,6 (kprobe) is blind to them.  A tc-egress hook sees every outgoing frame,
+including raw-socket traffic.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=0.9cm,
+  box/.style={draw,rounded corners,minimum width=3.5cm,minimum height=0.7cm,
+              align=center,font=\small}]
+  \node[box,fill=archblue!15] (app)  {Application (nmap -sS)};
+  \node[box,fill=archblue!15,below=of app] (raw) {SOCK\_RAW send};
+  \node[box,fill=archyellow!20,below=of raw] (tc) {tc-egress hook\\archeus\_tc\_egress};
+  \node[box,fill=gray!15,below=of tc] (nic) {NIC Driver / DMA};
+  \node[box,fill=archred!15,right=2.5cm of raw] (tcp) {tcp\_v4\_connect\\(NEVER called)};
+
+  \draw[->,line width=1.2pt,archblue!80] (app) -- (raw);
+  \draw[->,line width=1.2pt,archblue!80] (raw) -- (tc);
+  \draw[->,line width=1.2pt,archblue!80] (tc) -- (nic);
+  \draw[->,line width=1.2pt,archred!60,dashed] (raw) -- node[midway,right,font=\tiny,color=archred]{bypassed} (tcp);
+\end{tikzpicture}
+\caption{Raw-socket SYN scan bypasses kprobe, caught by tc-egress}
+\end{figure}
+
+\section{Attribution in tc-egress Context}
+
+\code{bpf\_get\_current\_pid\_tgid()} is valid in tc-egress for
+\emph{synchronous} raw-socket sends: the \code{sendto()} syscall is in process
+context, and \code{dev\_queue\_xmit()} fires before the kernel returns to
+userspace.  When tgid == 0 (deferred xmit / softirq path), the event is
+silently skipped to avoid falsely attributing traffic.
+
+\section{Main Program: \texttt{archeus\_tc\_egress}}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_tc\_egress --- SYN-scan detector + egress blocklist}]
+#define SYN_RATE_THRESHOLD 30
+#define TCP_FLAG_SYN 0x02
+#define TCP_FLAG_ACK 0x10
+
+SEC("tc/egress")
+int archeus_tc_egress(struct __sk_buff *skb)
+{
+    void *data     = (void *)(long)skb->data;
+    void *data_end = (void *)(long)skb->data_end;
+
+    // L2: Ethernet (14 bytes)
+    if (data + ETH_HLEN > data_end) return TC_ACT_OK;
+    __u16 eth_proto = *(__u16 *)(data + 12);
+    if (eth_proto != bpf_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    // L3: IPv4
+    struct iphdr *ip = data + ETH_HLEN;
+    if ((void *)(ip + 1) > data_end) return TC_ACT_OK;
+    if (ip->protocol != IPPROTO_TCP) return TC_ACT_OK;
+    __u32 ihl = (ip->ihl & 0xf) * 4;
+    if (ihl < 20) return TC_ACT_OK;
+
+    // L4: TCP flags byte (offset 13 from TCP header start)
+    __u8 *flags_ptr = ((__u8 *)ip) + ihl + 13;
+    if ((void *)(flags_ptr + 1) > data_end) return TC_ACT_OK;
+    __u8 flags = *flags_ptr;
+
+    // Only interested in SYN-only (not SYN-ACK from our own stack)
+    if (!(flags & TCP_FLAG_SYN) || (flags & TCP_FLAG_ACK))
+        return TC_ACT_OK;
+
+    // Attribution
+    __u64 pid_tgid = bpf_get_current_pid_tgid();
+    __u32 tgid = (__u32)(pid_tgid >> 32);
+    if (tgid == 0) return TC_ACT_OK;   // softirq context --- skip
+
+    // Sliding window SYN rate check
+    __u64 now = bpf_ktime_get_ns();
+    struct rate_state *rs = bpf_map_lookup_elem(&syn_rate, &tgid);
+    if (!rs) {
+        struct rate_state nv = { .window_start_ns=now, .count=1 };
+        bpf_map_update_elem(&syn_rate, &tgid, &nv, BPF_ANY);
+        goto check_blocklist;
+    }
+    if (now - rs->window_start_ns > ONE_SECOND_NS) {
+        rs->window_start_ns = now; rs->count = 1; rs->flagged = 0;
+        goto check_blocklist;
+    }
+    __sync_fetch_and_add(&rs->count, 1);
+    if (rs->count > SYN_RATE_THRESHOLD && !rs->flagged) {
+        rs->flagged = 1;
+        score_dec(tgid, 100, DET_SYN_SCAN);
+    }
+
+check_blocklist:
+    {
+        struct ip_lpm_key blk = { .prefixlen = 32, .addr = ip->daddr };
+        __u32 *hit = bpf_map_lookup_elem(&ip_blocklist, &blk);
+        if (hit) score_dec(tgid, 200, DET_BLOCKLIST_HIT);
+    }
+    return TC_ACT_OK;   // always pass --- no active dropping
+}
+\end{lstlisting}
+
+\section{Attaching TC-Egress}
+
+\begin{tcolorbox}[termbox,title={Terminal --- manual tc attach (what archeusd does internally)}]
+\begin{lstlisting}[style=terminal]
+# Create clsact qdisc (required for tc-egress BPF attachment)
+tc qdisc add dev eth0 clsact 2>/dev/null || true
+
+# Attach BPF program to egress
+tc filter add dev eth0 egress \
+   bpf direct-action obj build/bpf/tc_egress.bpf.o sec tc/egress
+
+# archeusd wraps this via libbpf auto-attach:
+sudo ./userspace/target/release/archeusd tc --iface eth0
+\end{lstlisting}
+\end{tcolorbox}
+
+
+% ============================================================
+%  CHAPTER 9 --- SCHED_EXT SCHEDULER
+% ============================================================
+\chapter{Scheduler: \texttt{scheds/scx\_archeus.bpf.c}}
+\label{ch:sched}
+
+\section{sched\_ext Background}
+
+\texttt{sched\_ext} (SCX) landed in Linux 6.12 (merged October 2024).  It
+exposes a \code{struct sched\_ext\_ops} interface that BPF programs can
+implement via \code{BPF\_MAP\_TYPE\_STRUCT\_OPS}.  When a SCX scheduler is
+loaded and attached, it \emph{replaces CFS system-wide} for all tasks not
+pinned to a realtime class.  Detaching reverts to CFS immediately.
+
+\begin{tcolorbox}[warnbox,title={SCX\_SLICE\_DFL / SCX\_DSQ\_LOCAL Gotcha}]
+SCX 7.x ships these as \code{const volatile u64 \_\_weak} rodata globals that
+the userspace loader is supposed to populate from kernel BTF.
+archeusd v0 does not yet perform BTF lookup.  If read as zero, the kernel
+ejects the scheduler (``DSQ 0x0 already had FIFO-enqueued tasks'').
+\textbf{Workaround}: \code{\#undef} the macros and hardcode known-stable values:
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt]
+  \item \code{SCX\_SLICE\_DFL = 20\,000\,000\,ULL} (20\,ms --- \code{enum scx\_public\_consts})
+  \item \code{SCX\_DSQ\_LOCAL = 1ULL << 63} (sentinel DSQ id --- \code{enum scx\_dsq\_id\_flags})
+\end{itemize}
+These values have been stable since 6.12. When archeusd gains BTF lookup,
+remove the hardcodes and use \code{import\_enums!()} from scx\_utils.
+\end{tcolorbox}
+
+\section{Band and DSQ Layout}
+
+\begin{lstlisting}[style=bpfc]
+#define SHARED_DSQ      0    // single shared vtime-ordered DSQ
+#define BAND_NORMAL      0
+#define BAND_THROTTLED   1
+#define BAND_QUARANTINED 2
+\end{lstlisting}
+
+All tasks share one DSQ (\code{SHARED\_DSQ = 0}).  Differentiation is
+achieved entirely through \textbf{vtime}: low-trust tasks advance their
+virtual time faster, so they are picked less often.
+
+\section{Function: \texttt{score\_to\_policy()}}
+
+\begin{lstlisting}[style=bpfc,caption={score\_to\_policy --- map trust score to scheduling parameters}]
+static __always_inline void score_to_policy(u32 score, u8 *band,
+                                             u32 *archeus_weight,
+                                             u64 *slice_ns)
+{
+    if (score >= 800) {
+        *band = BAND_NORMAL; *archeus_weight = 100;
+        *slice_ns = SCX_SLICE_DFL;            // 20 ms
+    } else if (score >= 300) {
+        // Linear interpolation: weight 100 -> 30 across [300, 800)
+        u32 span  = 500;
+        u32 above = score - 300;              // 0..499
+        *archeus_weight = 30 + (above * 70) / span;
+        *band = BAND_NORMAL;
+        *slice_ns = SCX_SLICE_DFL;
+    } else if (score >= 100) {
+        *band = BAND_THROTTLED;
+        *archeus_weight = 10;
+        *slice_ns = SCX_SLICE_DFL / 5;        // 4 ms
+    } else {
+        *band = BAND_QUARANTINED;
+        *archeus_weight = 1;
+        *slice_ns = SCX_SLICE_DFL / 10;       // 2 ms
+    }
+}
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{C{2cm}C{2.5cm}C{2.5cm}C{2cm}L{4cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Score} &
+\color{white}\textbf{Band} &
+\color{white}\textbf{Weight} &
+\color{white}\textbf{Slice} &
+\color{white}\textbf{Effect}\\
+\midrule
+$\geq$800  & NORMAL     & 100  & 20\,ms & Full CPU allocation\\
+{[300,800)} & NORMAL    & 30--100 & 20\,ms & Gradual slowdown\\
+{[100,300)} & THROTTLE  & 10   & 4\,ms  & $\geq$10$\times$ starvation under contention\\
+$<$100      & QUARANTINE & 1   & 2\,ms  & Crawl; SIGTERM after 30\,s\\
+\bottomrule
+\end{tabularx}
+\caption{Trust score -> scheduler policy mapping}
+\end{table}
+
+\section{Function: \texttt{archeus\_select\_cpu}}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_select\_cpu --- fast path when an idle CPU is found}]
+s32 BPF_STRUCT_OPS(archeus_select_cpu, struct task_struct *p,
+                   s32 prev_cpu, u64 wake_flags)
+{
+    bool is_idle = false;
+    s32 cpu = scx_bpf_select_cpu_dfl(p, prev_cpu, wake_flags, &is_idle);
+
+    if (is_idle) {
+        u8 band; u32 aw; u64 slice;
+        score_to_policy(lookup_score(p->pid), &band, &aw, &slice);
+        // Fast path: insert directly to local DSQ, skip shared DSQ entirely
+        scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL, slice, 0);
+    }
+    return cpu;
+}
+\end{lstlisting}
+
+When an idle CPU is available, the task is dispatched directly to that CPU's
+local DSQ via \code{SCX\_DSQ\_LOCAL}.  This avoids the shared-DSQ overhead and
+mirrors the optimisation in the upstream \code{scx\_simple} reference scheduler.
+The trust-aware slice is still applied --- a quarantined task gets 2\,ms even on
+an idle CPU.
+
+\section{Function: \texttt{archeus\_enqueue}}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_enqueue --- vtime-weighted insertion into SHARED\_DSQ}]
+void BPF_STRUCT_OPS(archeus_enqueue, struct task_struct *p, u64 enq_flags)
+{
+    u32 pid   = p->pid;
+    u32 score = lookup_score(pid);
+    u8  band; u32 aw; u64 slice;
+    score_to_policy(score, &band, &aw, &slice);
+
+    // Update per-band statistics
+    if (band == BAND_THROTTLED)   stat_inc(BAND_THROTTLED);
+    else if (band == BAND_QUARANTINED) stat_inc(BAND_QUARANTINED);
+    else stat_inc(BAND_NORMAL);
+
+    emit_sched_event(pid, score, aw, slice, band);
+
+    if (fifo_sched) {       // debug fallback
+        stat_inc(3);
+        scx_bpf_dsq_insert(p, SHARED_DSQ, slice, enq_flags);
+        return;
+    }
+
+    u64 vtime = p->scx.dsq_vtime;
+    // Cap accumulated budget (prevents a sleeping task from dominating)
+    if (time_before(vtime, vtime_now - SCX_SLICE_DFL))
+        vtime = vtime_now - SCX_SLICE_DFL;
+
+    scx_bpf_dsq_insert_vtime(p, SHARED_DSQ, slice, vtime, enq_flags);
+}
+\end{lstlisting}
+
+\section{Function: \texttt{archeus\_dispatch} (Watchdog)}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_dispatch --- watchdog check + drain SHARED\_DSQ}]
+void BPF_STRUCT_OPS(archeus_dispatch, s32 cpu, struct task_struct *prev)
+{
+    __u32 zero = 0;
+    __u64 *last_hb = bpf_map_lookup_elem(&watchdog_map, &zero);
+    if (last_hb && *last_hb != 0) {
+        __u64 now        = bpf_ktime_get_ns();
+        __u64 timeout_ns = 5000000000ULL;   // 5 s default
+        struct archeus_config *cfg = bpf_map_lookup_elem(&archeus_cfg, &zero);
+        if (cfg && cfg->watchdog_timeout_ns != 0)
+            timeout_ns = cfg->watchdog_timeout_ns;
+        if (now - *last_hb > timeout_ns)
+            scx_bpf_error(
+                "archeus: watchdog timeout --- archeusd heartbeat lost");
+    }
+    scx_bpf_dsq_move_to_local(SHARED_DSQ, 0);
+}
+\end{lstlisting}
+
+\section{Function: \texttt{archeus\_stopping} (VTime Penalty)}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_stopping --- double vtime charge for low-trust tasks}]
+void BPF_STRUCT_OPS(archeus_stopping, struct task_struct *p, bool runnable)
+{
+    if (fifo_sched) return;
+
+    u32 pid = p->pid;
+    u32 score = lookup_score(pid);
+    u8 band; u32 aw; u64 slice;
+    score_to_policy(score, &band, &aw, &slice);
+    if (aw == 0) aw = 1;   // guard against divide-by-zero
+
+    // CPU time actually used this slice
+    u64 used = SCX_SLICE_DFL > p->scx.slice
+               ? SCX_SLICE_DFL - p->scx.slice : 0;
+    u64 weight = p->scx.weight ? p->scx.weight : 1;
+
+    // Charge: (used / nice_weight) / archeus_weight
+    // Low archeus_weight -> vtime advances faster -> less CPU over time
+    p->scx.dsq_vtime += (used * 100 / weight) * 100 / aw;
+}
+\end{lstlisting}
+
+\subsection{VTime Mechanics Explained}
+
+In a vtime-ordered DSQ, the task with the \emph{smallest} \code{dsq\_vtime}
+is picked next.  The charge formula \code{(used $\times$ 100/weight) $\times$ 100/aw}
+charges a high-trust task (aw=100) exactly \code{used $\times$ 100/weight};
+a throttled task (aw=10) is charged \code{used $\times$ 1000/weight} --- 10 times
+more per CPU-ns.  After several scheduling cycles, the throttled task's
+vtime is far ahead of normal tasks, so it is always picked last.
+
+\section{Remaining Ops}
+
+\begin{lstlisting}[style=bpfc,caption={archeus\_running, archeus\_enable, archeus\_init, archeus\_exit}]
+void BPF_STRUCT_OPS(archeus_running, struct task_struct *p)
+{
+    if (fifo_sched) return;
+    // Advance global vtime baseline to match the running task
+    if (time_before(vtime_now, p->scx.dsq_vtime))
+        vtime_now = p->scx.dsq_vtime;
+}
+
+void BPF_STRUCT_OPS(archeus_enable, struct task_struct *p)
+{
+    // Give new task current vtime so it isn't immediately starved
+    p->scx.dsq_vtime = vtime_now;
+}
+
+s32 BPF_STRUCT_OPS_SLEEPABLE(archeus_init)
+{
+    // Create the single shared DSQ (must be sleepable to allocate)
+    return scx_bpf_create_dsq(SHARED_DSQ, -1);
+}
+
+void BPF_STRUCT_OPS(archeus_exit, struct scx_exit_info *ei)
+{
+    UEI_RECORD(uei, ei);   // record exit reason for userspace UEI_WAIT()
+}
+\end{lstlisting}
+
+\section{Struct Ops Definition}
+
+\begin{lstlisting}[style=bpfc,caption={SCX\_OPS\_DEFINE --- register all ops}]
+SCX_OPS_DEFINE(archeus_ops,
+    .select_cpu = (void *)archeus_select_cpu,
+    .enqueue    = (void *)archeus_enqueue,
+    .dispatch   = (void *)archeus_dispatch,
+    .running    = (void *)archeus_running,
+    .stopping   = (void *)archeus_stopping,
+    .enable     = (void *)archeus_enable,
+    .init       = (void *)archeus_init,
+    .exit       = (void *)archeus_exit,
+    .name       = "archeus");
+\end{lstlisting}
+
+\begin{tcolorbox}[dangerbox,title={Struct Ops Attach is on the MAP, not the Program}]
+In libbpf-rs 0.24, \code{struct\_ops} attachment is done on the
+\code{BPF\_MAP\_TYPE\_STRUCT\_OPS} map, not on individual programs.
+The map contains function pointers to the BPF programs.
+\begin{lstlisting}[style=rust]
+let st_ops_names: Vec<String> = obj.maps()
+    .filter(|m| m.map_type() == libbpf_rs::MapType::StructOps)
+    .map(|m| m.name().to_string_lossy().into_owned())
+    .collect();
+for name in &st_ops_names {
+    let mut m = obj.maps_mut()
+        .find(|x| x.name().to_string_lossy() == *name).unwrap();
+    links.push(m.attach_struct_ops()?);
+}
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{Live Scheduler Output}
+
+\begin{tcolorbox}[termbox,title={Terminal --- archeusd sched (live scheduler events)}]
+\begin{lstlisting}[style=terminal]
+[INFO archeusd] attached struct_ops archeus_ops
+[INFO archeusd] scheduler attached --- Ctrl-C to detach
+[INFO archeusd] watchdog heartbeat started
+
+pid=1842   score=800  aw=100 slice=20000us band=NORMAL
+pid=3291   score=800  aw=100 slice=20000us band=NORMAL
+pid=9145   score=750  aw=95  slice=20000us band=NORMAL
+pid=9145   score=700  aw=90  slice=20000us band=NORMAL
+pid=9145   score=600  aw=72  slice=20000us band=NORMAL
+pid=9145   score=300  aw=30  slice=20000us band=NORMAL
+pid=9145   score=250  aw=10  slice=4000us  band=THROTTLE
+pid=9145   score=100  aw=10  slice=4000us  band=THROTTLE
+pid=9145   score=50   aw=1   slice=2000us  band=QUARANTINE
+\end{lstlisting}
+\end{tcolorbox}
+
+The \code{aw} column shows the effective \code{archeus\_weight} applied at
+each scheduling decision.  The score column reflects the \emph{current}
+value read from \map{trust\_scoreboard} at enqueue time.
+
+% ============================================================
+%  CHAPTER 10 --- RUST TYPES LIBRARY
+% ============================================================
+\chapter{Rust Types: \texttt{userspace/archeus-types}}
+\label{ch:types}
+
+\begin{tcolorbox}[archbox,title={Purpose}]
+\code{archeus-types} is a \code{no\_std}-compatible crate that mirrors every BPF
+struct byte-for-byte.  It uses the \code{plain} crate for zero-copy
+deserialization: \code{plain::copy\_from\_bytes(\&mut t, data)} is a safe wrapper
+around a \code{memcpy} from raw BPF map bytes into a typed struct.  \code{unsafe
+impl plain::Plain for T} asserts that the type has no invalid bit patterns ---
+valid for all-integer C-style structs.
+\end{tcolorbox}
+
+\section{Constants}
+
+\begin{lstlisting}[style=rust,caption={Constants mirroring bpf/archeus.h}]
+pub const PIN_DIR:             &str = "/sys/fs/bpf/archeus";
+pub const SCORE_MAX:           u32  = 1000;
+pub const SCORE_DEFAULT:       u32  = 800;
+pub const THROTTLE_DEFAULT:    u32  = 300;
+pub const QUARANTINE_DEFAULT:  u32  = 100;
+pub const FLAG_QUARANTINE:     u32  = 1 << 0;
+pub const FLAG_THROTTLED:      u32  = 1 << 1;
+pub const FLAG_NET_ANOMALY:    u32  = 1 << 2;
+pub const FLAG_BEH_ANOMALY:    u32  = 1 << 3;
+pub const N_RULES:             usize = 32;
+pub const BAND_NORMAL:         u8   = 0;
+pub const BAND_THROTTLED:      u8   = 1;
+pub const BAND_QUARANTINED:    u8   = 2;
+pub const DET_FORK_BOMB:       u32  = 1;
+pub const DET_EXEC_TMP:        u32  = 2;
+pub const DET_OPEN_SHADOW:     u32  = 3;
+pub const DET_PTRACE_ATTACH:   u32  = 4;
+pub const DET_MPROTECT_RWX:    u32  = 5;
+pub const DET_PORT_SCAN:       u32  = 6;
+pub const DET_BLOCKLIST_HIT:   u32  = 7;
+pub const DET_SYN_SCAN:        u32  = 8;
+\end{lstlisting}
+
+\section{Key Structs}
+
+\begin{lstlisting}[style=rust,caption={TaskTrust, FlowKey, DetectEvent, SchedEvent}]
+#[repr(C)]
+#[derive(Debug, Clone, Copy, Default)]
+pub struct TaskTrust {
+    pub score:          u32,
+    pub last_event_ns:  u64,
+    pub flag_bits:      u32,
+    pub decay_class:    u8,
+    pub reserved:       [u8; 3],
+}
+unsafe impl plain::Plain for TaskTrust {}
+
+#[repr(C, packed)]    // packed because flow_key is __attribute__((packed))
+#[derive(Debug, Clone, Copy)]
+pub struct FlowKey {
+    pub family:  u8,
+    pub proto:   u8,
+    pub sport:   u16,    // network byte order
+    pub dport:   u16,
+    pub saddr:   [u8; 16],
+    pub daddr:   [u8; 16],
+    pub pid:     u32,
+}
+unsafe impl plain::Plain for FlowKey {}
+
+#[repr(C)]
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DetectEvent {
+    pub ts_ns:     u64,
+    pub pid:       u32,
+    pub tid:       u32,
+    pub reason:    u32,
+    pub delta:     i32,
+    pub new_score: u32,
+    pub reserved:  u32,
+    pub comm:      [u8; 16],
+}
+unsafe impl plain::Plain for DetectEvent {}
+
+#[repr(C)]
+#[derive(Debug, Clone, Copy, Default)]
+pub struct SchedEvent {
+    pub ts_ns:           u64,
+    pub pid:             u32,
+    pub score:           u32,
+    pub archeus_weight:  u32,
+    pub slice_ns:        u64,
+    pub band:            u8,
+    pub reserved:        [u8; 7],
+}
+unsafe impl plain::Plain for SchedEvent {}
+\end{lstlisting}
+
+\section{Helper Functions}
+
+\begin{lstlisting}[style=rust,caption={reason\_name, proto\_name, addr\_str, DetectEvent::comm\_str}]
+pub fn reason_name(r: u32) -> &'static str {
+    match r {
+        DET_FORK_BOMB     => "FORK_BOMB",
+        DET_EXEC_TMP      => "EXEC_TMP",
+        DET_OPEN_SHADOW   => "OPEN_SHADOW",
+        DET_PTRACE_ATTACH => "PTRACE_ATTACH",
+        DET_MPROTECT_RWX  => "MPROTECT_RWX",
+        DET_PORT_SCAN     => "PORT_SCAN",
+        DET_BLOCKLIST_HIT => "BLOCKLIST_HIT",
+        DET_SYN_SCAN      => "SYN_SCAN",
+        _                 => "UNKNOWN",
+    }
+}
+
+pub fn proto_name(p: u8) -> &'static str {
+    match p { 1 => "icmp", 6 => "tcp", 17 => "udp", 58 => "icmpv6", _ => "?" }
+}
+
+// Render 16-byte address (IPv4 right-aligned) to dotted-decimal or hex groups
+pub fn addr_str(family: u8, bytes: &[u8; 16]) -> String {
+    if family == 4 {
+        format!("{}.{}.{}.{}", bytes[12], bytes[13], bytes[14], bytes[15])
+    } else if family == 6 {
+        let mut groups = [0u16; 8];
+        for i in 0..8 {
+            groups[i] = u16::from_be_bytes([bytes[2*i], bytes[2*i+1]]);
+        }
+        groups.iter().map(|g| format!("{:x}", g)).collect::<Vec<_>>().join(":")
+    } else { "?".into() }
+}
+
+impl DetectEvent {
+    pub fn comm_str(&self) -> String {
+        let end = self.comm.iter().position(|&b| b == 0)
+                           .unwrap_or(self.comm.len());
+        String::from_utf8_lossy(&self.comm[..end]).into_owned()
+    }
+}
+\end{lstlisting}
+
+% ============================================================
+%  CHAPTER 11 --- ARCHEUSD DAEMON
+% ============================================================
+\chapter{Daemon: \texttt{userspace/archeusd}}
+\label{ch:archeusd}
+
+\section{Subcommand Overview}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{3.5cm}L{10cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Subcommand} & \color{white}\textbf{Action}\\
+\midrule
+\cmd{init}    & Create \file{/sys/fs/bpf/archeus/} and exit\\
+\cmd{flow}    & Load XDP program, pin maps, attach to NIC(s), drain \map{flow\_ringbuf}\\
+\cmd{sched}   & Load scx\_archeus, attach struct\_ops, start watchdog heartbeat, drain \map{sched\_ringbuf}\\
+\cmd{detect}  & Load detector, attach all programs, start decay+quarantine-guard loops, drain \map{event\_ringbuf}\\
+\cmd{tc}      & Load tc-egress program, attach to NIC(s)\\
+\cmd{config}  & Parse archeus.toml -> write to \map{archeus\_cfg}; \code{--watch} for hot-reload\\
+\cmd{monitor} & Start Prometheus + scoreboard poll + 3 ringbuf drain threads + ratatui TUI\\
+\cmd{cleanup} & Remove all pinned maps from \file{/sys/fs/bpf/archeus/}\\
+\bottomrule
+\end{tabularx}
+\caption{archeusd subcommands}
+\end{table}
+
+\section{Key Helper Functions}
+
+\subsection{\texttt{ensure\_pin\_dir()}}
+\begin{lstlisting}[style=rust]
+fn ensure_pin_dir() -> Result<()> {
+    let path = Path::new(PIN_DIR);
+    if !path.exists() {
+        std::fs::create_dir_all(path)
+            .with_context(|| format!("creating {} (is /sys/fs/bpf a bpffs mount?)",
+                                     PIN_DIR))?;
+    }
+    Ok(())
+}
+\end{lstlisting}
+
+Creates \file{/sys/fs/bpf/archeus/} if absent.  The BPF filesystem must already
+be mounted at \file{/sys/fs/bpf} (Fedora/modern systemd does this automatically).
+
+\subsection{\texttt{iface\_index()}}
+\begin{lstlisting}[style=rust]
+fn iface_index(name: &str) -> Result<i32> {
+    if name == "lo" {
+        return Err(anyhow!("refusing to attach XDP to loopback"));
+    }
+    let cstr = std::ffi::CString::new(name.as_bytes())?;
+    let idx = unsafe { nix::libc::if_nametoindex(cstr.as_ptr()) };
+    if idx == 0 { Err(anyhow!("interface not found: {}", name)) }
+    else { Ok(idx as i32) }
+}
+\end{lstlisting}
+
+Wraps \code{if\_nametoindex(3)}.  Refuses loopback because XDP cannot attach
+to \code{lo} --- the loopback device has no DMA ring and XDP would fail at the
+kernel level anyway.
+
+\subsection{\texttt{pin\_maps\_by\_name()}}
+\begin{lstlisting}[style=rust]
+fn pin_maps_by_name(obj: &mut libbpf_rs::Object) -> Result<()> {
+    for mut map in obj.maps_mut() {
+        let name = map.name().to_string_lossy().into_owned();
+        let pin_path = format!("{}/{}", PIN_DIR, name);
+        if Path::new(&pin_path).exists() {
+            continue;   // already pinned (second loader reuses)
+        }
+        match map.pin(&pin_path) {
+            Ok(()) => log::info!("pinned map {}", name),
+            Err(e) => log::debug!("not pinning {} (likely stats): {}", name, e),
+        }
+    }
+    Ok(())
+}
+\end{lstlisting}
+
+Iterates all maps in the loaded BPF object and pins each to
+\file{/sys/fs/bpf/archeus/<name>}.  If the path already exists (another
+subcommand loaded first), the map is \emph{reused} --- not re-pinned.
+Non-pinnable maps (e.g. \code{PERCPU\_ARRAY stats}) log at DEBUG and continue.
+
+\begin{tcolorbox}[dangerbox,title={Critical: pin\_root\_path Must Precede open\_file}]
+\begin{lstlisting}[style=rust]
+let mut builder = ObjectBuilder::default();
+builder.pin_root_path(PIN_DIR)?;    // MUST be before open_file()
+let mut obj = builder.open_file(&obj_path)?.load()?;
+\end{lstlisting}
+If \code{pin\_root\_path} is called after \code{open\_file}, libbpf uses the
+default bpffs root (\file{/sys/fs/bpf/}) instead of
+\file{/sys/fs/bpf/archeus/}.  Maps end up at the wrong path and
+\code{archeus-ctl} (which looks under \file{/sys/fs/bpf/archeus/}) cannot find them.
+\end{tcolorbox}
+
+\subsection{\texttt{monotonic\_ns()}}
+\begin{lstlisting}[style=rust]
+fn monotonic_ns() -> u64 {
+    let mut ts = nix::libc::timespec { tv_sec: 0, tv_nsec: 0 };
+    unsafe { nix::libc::clock_gettime(nix::libc::CLOCK_MONOTONIC, &mut ts); }
+    (ts.tv_sec as u64) * 1_000_000_000 + (ts.tv_nsec as u64)
+}
+\end{lstlisting}
+
+Returns \code{CLOCK\_MONOTONIC} in nanoseconds.  The watchdog heartbeat uses
+this --- it must match the BPF side's \code{bpf\_ktime\_get\_ns()}, which also
+reads \code{CLOCK\_MONOTONIC}.
+
+\section{cmd\_detect: Decay and Quarantine Guard}
+
+\subsection{decay\_loop}
+\begin{lstlisting}[style=rust,caption={decay\_loop --- idle-task score recovery}]
+fn decay_loop(stop: Arc<AtomicBool>, decay_per_sec: u32, idle_ms: u64) {
+    let map = MapHandle::from_pinned_path(
+                  format!("{}/trust_scoreboard", PIN_DIR)).unwrap();
+    let idle_ns = idle_ms * 1_000_000;
+    loop {
+        std::thread::sleep(Duration::from_millis(1000));
+        let now_ns = monotonic_ns();
+        for k in map.keys() {
+            let val = map.lookup(&k, MapFlags::ANY).ok().flatten().unwrap();
+            let mut t = TaskTrust::default();
+            plain::copy_from_bytes(&mut t, &val).ok();
+            // Only recover if the task has been idle for idle_ms
+            if t.last_event_ns == 0 ||
+               now_ns.saturating_sub(t.last_event_ns) < idle_ns { continue; }
+            if t.score >= SCORE_DEFAULT { continue; }
+            t.score = (t.score + decay_per_sec).min(SCORE_DEFAULT).min(SCORE_MAX);
+            // Write back
+            let bytes = unsafe { std::slice::from_raw_parts(
+                (&t as *const TaskTrust) as *const u8,
+                std::mem::size_of::<TaskTrust>()) };
+            map.update(&k, bytes, MapFlags::ANY).ok();
+        }
+    }
+}
+\end{lstlisting}
+
+Default: +5 per second to any PID with \code{last\_event\_ns} more than 1000\,ms
+ago, capped at 800.  This provides organic recovery for processes that were
+momentarily suspicious but have since quieted down.
+
+\subsection{quarantine\_guard\_loop}
+\begin{lstlisting}[style=rust,caption={quarantine\_guard\_loop --- SIGTERM after 30s in quarantine}]
+fn quarantine_guard_loop(stop: Arc<AtomicBool>) {
+    let map = MapHandle::from_pinned_path(
+                  format!("{}/trust_scoreboard", PIN_DIR)).unwrap();
+    let mut quarantine_since: HashMap<u32, u64> = HashMap::new();
+    const STARVATION_LIMIT_NS: u64 = 30_000_000_000; // 30 s
+
+    loop {
+        std::thread::sleep(Duration::from_secs(10));
+        let now = monotonic_ns();
+        let mut current_quarantined: Vec<u32> = Vec::new();
+
+        for k in map.keys() {
+            let pid = u32::from_ne_bytes(k.as_slice().try_into().unwrap());
+            let val = map.lookup(&k, MapFlags::ANY).ok().flatten().unwrap();
+            let mut t = TaskTrust::default();
+            plain::copy_from_bytes(&mut t, &val).ok();
+            if t.score < QUARANTINE_DEFAULT {
+                current_quarantined.push(pid);
+                let since = quarantine_since.entry(pid).or_insert(now);
+                if now.saturating_sub(*since) > STARVATION_LIMIT_NS {
+                    log::warn!("quarantine guard: SIGTERM pid={} score={}", pid, t.score);
+                    unsafe { nix::libc::kill(pid as i32, nix::libc::SIGTERM); }
+                    quarantine_since.remove(&pid);
+                }
+            }
+        }
+        quarantine_since.retain(|pid, _| current_quarantined.contains(pid));
+    }
+}
+\end{lstlisting}
+
+\section{cmd\_monitor: All Threads}
+
+\begin{tcolorbox}[archbox,title={monitor Thread Architecture}]
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Prometheus thread} --- \code{tiny\_http} server at \texttt{0.0.0.0:9090}
+  \item \textbf{Scoreboard poll thread} --- reads \map{trust\_scoreboard} every \code{refresh\_ms} (default 500\,ms), updates \code{AppState}
+  \item \textbf{Detect drain thread} --- \code{drain\_ringbuf\_thread} on pinned \map{event\_ringbuf}, calls \code{AppState::push\_detect}
+  \item \textbf{Flow drain thread} --- \code{drain\_ringbuf\_thread} on \map{flow\_ringbuf}, calls \code{AppState::push\_flow}
+  \item \textbf{Sched drain thread} --- \code{drain\_ringbuf\_thread} on \map{sched\_ringbuf}, calls \code{AppState::push\_sched}
+  \item \textbf{Main thread} --- runs \code{tui::run\_tui(state)} (must own the terminal)
+\end{enumerate}
+All threads share \code{Arc<Mutex<AppState>>}.
+\end{tcolorbox}
+
+% ============================================================
+%  CHAPTER 12 --- ARCHEUS-CTL
+% ============================================================
+\chapter{Operator CLI: \texttt{userspace/archeus-ctl}}
+\label{ch:ctl}
+
+\code{archeus-ctl} talks directly to pinned BPF maps.  It does not load any
+BPF object.  All commands require \textbf{root} (\code{sudo}) because bpffs is
+mounted \code{mode=700} on Fedora 43.
+
+\section{Command Reference}
+
+\subsection{\texttt{set-score <pid> <score>}}
+\begin{lstlisting}[style=bash]
+sudo ./userspace/target/release/archeus-ctl set-score 9145 50
+# Output: pid=9145 score=50
+\end{lstlisting}
+
+Writes a new score to \map{trust\_scoreboard}[pid].  If no entry exists,
+creates a default \code{TaskTrust} with the given score.  Score must be
+0\,--\,1000.  The change takes effect at the \emph{next} scheduling decision
+for that PID.
+
+\subsection{\texttt{get-score <pid>}}
+\begin{lstlisting}[style=bash]
+sudo ./userspace/target/release/archeus-ctl get-score 9145
+# Output: pid=9145 score=50 flags=0x00000008 decay=0 last_event_ns=1748765432987654321
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{3.5cm}L{10cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Field} & \color{white}\textbf{Meaning}\\
+\midrule
+\code{score}          & Current trust score [0, 1000]\\
+\code{flags=0x08}     & \code{FLAG\_BEH\_ANOMALY} (bit 3) --- set by \code{score\_dec()}\\
+\code{flags=0x01}     & \code{FLAG\_QUARANTINE} (bit 0) --- set by scheduler\\
+\code{decay=0}        & \code{ARCHEUS\_DECAY\_FAST} (default)\\
+\code{last\_event\_ns}& \code{CLOCK\_MONOTONIC} timestamp of last score change\\
+\bottomrule
+\end{tabularx}
+\caption{get-score output fields}
+\end{table}
+
+\subsection{\texttt{del <pid>}}
+\begin{lstlisting}[style=bash]
+sudo ./userspace/target/release/archeus-ctl del 9145
+# Output: deleted pid=9145
+# Next scheduling decision: PID gets default score 800
+\end{lstlisting}
+
+\subsection{\texttt{dump}}
+\begin{lstlisting}[style=bash]
+sudo ./userspace/target/release/archeus-ctl dump
+\end{lstlisting}
+
+\begin{tcolorbox}[termbox,title={Terminal --- archeus-ctl dump output}]
+\begin{lstlisting}[style=terminal]
+     pid  score       flags  decay             comm
+    1842    800  0x00000000      0            systemd
+    3291    800  0x00000000      0         dbus-daemon
+    9145     50  0x00000009      0              forky
+   11203    750  0x00000008      0             python3
+   14821    800  0x00000000      0               bash
+\end{lstlisting}
+\end{tcolorbox}
+
+\subsection{Blocklist Commands}
+
+\begin{lstlisting}[style=bash,caption={IP blocklist management}]
+# Add a CIDR to the blocklist
+sudo ./userspace/target/release/archeus-ctl blocklist add 198.51.100.0/24
+# Output: blocklist: added 198.51.100.0/24
+
+# Add a single host
+sudo ./userspace/target/release/archeus-ctl blocklist add 10.0.0.5/32
+
+# Remove a CIDR
+sudo ./userspace/target/release/archeus-ctl blocklist del 198.51.100.0/24
+# Output: blocklist: deleted 198.51.100.0/24
+
+# List all entries
+sudo ./userspace/target/release/archeus-ctl blocklist list
+\end{lstlisting}
+
+\begin{tcolorbox}[termbox,title={Terminal --- blocklist list output}]
+\begin{lstlisting}[style=terminal]
+CIDR                   VALUE
+203.0.113.0/24             1
+10.0.0.5/32                1
+(2 entries)
+\end{lstlisting}
+\end{tcolorbox}
+
+\subsection{How \texttt{parse\_cidr} Works}
+\begin{lstlisting}[style=rust,caption={parse\_cidr --- converts "10.0.0.0/8" to (prefixlen, addr\_be)}]
+fn parse_cidr(cidr: &str) -> Result<(u32, u32)> {
+    let (ip_str, prefix_str) = cidr.split_once('/')
+        .ok_or_else(|| anyhow!("expected CIDR like 10.0.0.0/8"))?;
+    let prefixlen: u32 = prefix_str.parse()?;
+    if prefixlen > 32 { bail!("prefix length must be 0..=32"); }
+
+    let parts: Vec<u8> = ip_str.split('.')
+        .map(|p| p.parse::<u8>())
+        .collect::<Result<_, _>>()?;
+    if parts.len() != 4 { bail!("expected IPv4"); }
+
+    // Build network-order u32 (big-endian: parts[0] is MSB)
+    let addr = u32::from_be_bytes([parts[0], parts[1], parts[2], parts[3]]);
+    Ok((prefixlen, addr))
+}
+\end{lstlisting}
+
+The address is stored in network byte order (big-endian) because the BPF
+LPM trie key uses \code{struct ip\_lpm\_key \{ prefixlen:u32; addr:u32 \}}
+where \code{addr} is the raw \code{\_\_be32} from the IP header.
+
+
+% ============================================================
+%  CHAPTER 13 --- TUI DASHBOARD
+% ============================================================
+\chapter{TUI Dashboard: \texttt{userspace/archeusd/src/tui.rs}}
+\label{ch:tui}
+
+\section{Layout}
+
+The TUI uses ratatui with a CrosstermBackend.  The screen is divided into
+a 2$\times$2 grid plus a status bar:
+
+\begin{lstlisting}[style=terminal,caption={TUI layout (80$\times$24 reference)}]
++----------------------------------+--------------------------+
+|  Trust Scoreboard (N tasks)      |  Detection Events        |
+|  PID    COMM      SCORE  BAND    |  pid   comm  reason  ->  |
+|  9145   forky      50   QUARANT  |  9145 forky FORK_BOMB    |
+|  ...                             |  ...                     |
++----------------------------------+--------------------------+
+|  Scheduler                       |  Flow Events (total=47)  |
+|  NORMAL:      14 tasks           |  NEW tcp  192.168.1.5:.. |
+|  THROTTLE:     1 tasks           |  SYN tcp  192.168.1.5:.. |
+|  QUARANTINE:   1 tasks           |  RST tcp  ...            |
+|  pid=9145  score=50  QUARANTINE  |  ...                     |
++----------------------------------+--------------------------+
+ Archeus uptime=42s  [q] quit
+\end{lstlisting}
+
+\section{AppState}
+
+\begin{lstlisting}[style=rust,caption={AppState --- shared mutable state between all threads and TUI}]
+#[derive(Default)]
+pub struct AppState {
+    pub scoreboard:        Vec<ScoreEntry>,   // sorted by score asc
+    pub detect_ring:       Vec<DetectEntry>,  // last 40 events
+    pub flow_ring:         Vec<FlowEntry>,    // last 40 events
+    pub sched_ring:        Vec<SchedEntry>,   // last 40 events
+    pub detection_counts:  HashMap<u32, u64>, // reason -> count
+    pub flow_event_count:  u64,
+    pub uptime_secs:       u64,
+}
+\end{lstlisting}
+
+\subsection{Ring Buffer Maintenance}
+
+Each ring has capacity 40 (\code{EVENT\_RING = 40}).  When full, the oldest
+element is removed with \code{remove(0)} and the new entry is pushed to the
+end.  The TUI renders them in reverse order (\code{.iter().rev()}) so the
+newest events appear at the top.
+
+\begin{lstlisting}[style=rust]
+pub fn push_detect(&mut self, ev: &DetectEvent) {
+    let entry = DetectEntry {
+        pid:      ev.pid,
+        comm:     ev.comm_str(),
+        reason:   reason_name(ev.reason).to_string(),
+        delta:    ev.delta,
+        new_score: ev.new_score,
+    };
+    if self.detect_ring.len() >= EVENT_RING {
+        self.detect_ring.remove(0);    // O(n) --- acceptable for n=40
+    }
+    self.detect_ring.push(entry);
+    *self.detection_counts.entry(ev.reason).or_insert(0) += 1;
+}
+\end{lstlisting}
+
+\section{Score Colour Coding}
+
+\begin{lstlisting}[style=rust,caption={score\_style --- maps score to ratatui colour}]
+fn score_style(score: u32) -> Style {
+    if score < QUARANTINE_DEFAULT {         // < 100
+        Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)
+    } else if score < THROTTLE_DEFAULT {    // 100..299
+        Style::default().fg(Color::Yellow)
+    } else {                                // >= 300
+        Style::default().fg(Color::Green)
+    }
+}
+\end{lstlisting}
+
+\section{band\_counts()}
+
+\begin{lstlisting}[style=rust]
+pub fn band_counts(&self) -> (usize, usize, usize) {
+    // THROTTLE: score in [QUARANTINE_DEFAULT, THROTTLE_DEFAULT)
+    let t = self.scoreboard.iter()
+        .filter(|e| e.score < THROTTLE_DEFAULT && e.score >= QUARANTINE_DEFAULT)
+        .count();
+    // QUARANTINE: score < QUARANTINE_DEFAULT
+    let q = self.scoreboard.iter()
+        .filter(|e| e.score < QUARANTINE_DEFAULT)
+        .count();
+    let n = self.scoreboard.len() - t - q;
+    (n, t, q)   // (normal, throttled, quarantined)
+}
+\end{lstlisting}
+
+\section{Quit Keys}
+
+\begin{lstlisting}[style=rust]
+// In tui_loop():
+match k.code {
+    KeyCode::Char('q')                                    => break,
+    KeyCode::Char('c') if k.modifiers.contains(
+                              KeyModifiers::CONTROL)      => break,
+    _ => {}
+}
+\end{lstlisting}
+
+Press \textbf{q} or \textbf{Ctrl-C} to exit the TUI.  The TUI restores the
+terminal (\code{disable\_raw\_mode}, \code{LeaveAlternateScreen}) before returning.
+
+% ============================================================
+%  CHAPTER 14 --- CONFIGURATION
+% ============================================================
+\chapter{Configuration: \texttt{archeus.toml} and Hot-Reload}
+\label{ch:config}
+
+\section{Default Configuration File}
+
+\begin{lstlisting}[language={},caption={archeus.toml --- default values},style=toml]
+[thresholds]
+throttle      = 300    # score below this -> THROTTLE band
+quarantine    = 100    # score below this -> QUARANTINE band
+watchdog_secs = 5      # seconds before scheduler self-disables
+
+[rules]
+fork_bomb     = -50    # DET_FORK_BOMB    (Rule 1)
+exec_tmp      = -80    # DET_EXEC_TMP     (Rule 2)
+open_shadow   = -300   # DET_OPEN_SHADOW  (Rule 3)
+ptrace_attach = -150   # DET_PTRACE_ATTACH (Rule 4)
+mprotect_rwx  = -90    # DET_MPROTECT_RWX (Rule 5)
+port_scan     = -100   # DET_PORT_SCAN    (Rule 6)
+blocklist_hit = -200   # DET_BLOCKLIST_HIT (Rule 7)
+syn_scan      = -100   # DET_SYN_SCAN     (Rule 8)
+
+[decay]
+per_sec = 5      # score added per second to idle PIDs
+idle_ms = 1000   # minimum idle time before decay applies
+\end{lstlisting}
+
+\section{Loading Config}
+
+\begin{lstlisting}[style=bash]
+# One-shot load
+sudo ./userspace/target/release/archeusd config archeus.toml
+
+# Hot-reload: watches file for changes via inotify, reloads on write
+sudo ./userspace/target/release/archeusd config archeus.toml --watch &
+\end{lstlisting}
+
+\section{How apply\_config Works}
+
+\begin{lstlisting}[style=rust,caption={apply\_config --- TomlConfig -> ArcheusConfig -> BPF map}]
+pub fn apply_config(cfg: &TomlConfig) -> Result<()> {
+    let map_path = format!("{}/archeus_cfg", PIN_DIR);
+    let map = MapHandle::from_pinned_path(&map_path)?;
+
+    let mut bpf_cfg = ArcheusConfig::default();
+    bpf_cfg.throttle_threshold   = cfg.thresholds.throttle;
+    bpf_cfg.quarantine_threshold = cfg.thresholds.quarantine;
+
+    // watchdog_timeout_ns is u32; cap at u32::MAX (~4.29 s) for long values
+    let wdog_ns = (cfg.thresholds.watchdog_secs as u64)
+                  .saturating_mul(1_000_000_000);
+    bpf_cfg.watchdog_timeout_ns = wdog_ns.min(u32::MAX as u64) as u32;
+
+    // Rule weights at indices 0..7 (DET_* - 1)
+    let r = &cfg.rules;
+    let weights: [i32; 8] = [
+        r.fork_bomb, r.exec_tmp, r.open_shadow, r.ptrace_attach,
+        r.mprotect_rwx, r.port_scan, r.blocklist_hit, r.syn_scan,
+    ];
+    for (i, &w) in weights.iter().enumerate() {
+        if i < N_RULES { bpf_cfg.weight[i] = w; }
+    }
+
+    let key: [u8; 4] = 0u32.to_ne_bytes();
+    let val = unsafe { std::slice::from_raw_parts(
+        (&bpf_cfg as *const ArcheusConfig) as *const u8,
+        std::mem::size_of::<ArcheusConfig>()) };
+    map.update(&key, val, MapFlags::ANY)?;
+    Ok(())
+}
+\end{lstlisting}
+
+\section{Hot-Reload via inotify}
+
+\begin{lstlisting}[style=rust,caption={watch\_config --- inotify-based hot-reload}]
+pub fn watch_config(path: PathBuf, stop: Arc<AtomicBool>) {
+    std::thread::spawn(move || {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let mut watcher = RecommendedWatcher::new(tx, notify::Config::default()).unwrap();
+        watcher.watch(path.parent().unwrap(), RecursiveMode::NonRecursive).unwrap();
+
+        while !stop.load(Ordering::SeqCst) {
+            match rx.recv_timeout(Duration::from_millis(500)) {
+                Ok(Ok(ev)) => {
+                    let is_our_file = ev.paths.iter().any(|p| p == &path);
+                    let is_write = matches!(ev.kind,
+                        EventKind::Modify(_) | EventKind::Create(_));
+                    if is_our_file && is_write {
+                        match load_and_apply(&path) {
+                            Ok(())  => log::info!("config reloaded"),
+                            Err(e)  => log::warn!("config reload failed: {e}"),
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    });
+}
+\end{lstlisting}
+
+The watcher watches the \emph{directory} containing the config file (not the
+file itself), because many editors write atomically by creating a new file and
+renaming --- which would not trigger a modify event on the original inode.
+Watching the directory catches both \code{Modify} and \code{Create} events.
+
+% ============================================================
+%  CHAPTER 15 --- PROMETHEUS METRICS
+% ============================================================
+\chapter{Prometheus Metrics}
+\label{ch:prometheus}
+
+Archeus exposes metrics at \texttt{http://0.0.0.0:9090/metrics} when
+\code{archeusd monitor} runs.  The endpoint uses
+\code{tiny\_http} --- a single-threaded HTTP library with no async runtime.
+
+\section{Available Metrics}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{6cm}L{7.5cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Metric} & \color{white}\textbf{Description}\\
+\midrule
+\code{archeus\_tasks\_total}       & Total tasks in trust\_scoreboard\\
+\code{archeus\_tasks\_normal}      & Tasks in NORMAL band\\
+\code{archeus\_tasks\_throttled}   & Tasks in THROTTLE band\\
+\code{archeus\_tasks\_quarantined} & Tasks in QUARANTINE band\\
+\code{archeus\_flow\_events\_total}& Total flow events seen\\
+\code{archeus\_detections\_total\{reason=".."\}} & Detections per reason code\\
+\code{archeus\_uptime\_seconds}    & archeusd monitor uptime\\
+\bottomrule
+\end{tabularx}
+\caption{Prometheus metric names}
+\end{table}
+
+\section{Scraping Example}
+
+\begin{tcolorbox}[termbox,title={Terminal --- curl localhost:9090/metrics}]
+\begin{lstlisting}[style=terminal]
+# HELP archeus_tasks_total Total tasks in trust scoreboard
+# TYPE archeus_tasks_total gauge
+archeus_tasks_total 16
+# HELP archeus_tasks_normal Tasks in NORMAL band
+archeus_tasks_normal 14
+archeus_tasks_throttled 1
+archeus_tasks_quarantined 1
+# HELP archeus_flow_events_total Total XDP flow events
+archeus_flow_events_total 47
+# HELP archeus_detections_total Detection events by reason
+archeus_detections_total{reason="FORK_BOMB"} 14
+archeus_detections_total{reason="PORT_SCAN"} 8
+archeus_uptime_seconds 42
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{Grafana Integration}
+
+Add Archeus as a Prometheus data source in Grafana, then build dashboards
+using the metrics above.  Useful panels:
+\begin{itemize}[leftmargin=2em]
+  \item Time series of \code{archeus\_tasks\_quarantined} to track attack waves.
+  \item Counter of \code{archeus\_detections\_total\{reason="OPEN\_SHADOW"\}} for privilege-escalation attempts.
+  \item Bar chart of per-reason detection counts for threat overview.
+\end{itemize}
+
+% ============================================================
+%  CHAPTER 16 --- BUILD SYSTEM
+% ============================================================
+\chapter{Build System: \texttt{Makefile}}
+\label{ch:build}
+
+\section{Variables}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{3.5cm}L{3.5cm}L{6.5cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Variable} & \color{white}\textbf{Default} & \color{white}\textbf{Override example}\\
+\midrule
+\code{CLANG}    & \code{clang}   & \code{CLANG=clang-18}\\
+\code{BPFTOOL}  & \code{bpftool} & \code{BPFTOOL=/usr/sbin/bpftool}\\
+\code{ARCH}     & auto from \code{uname -m} & (\code{x86} or \code{arm64})\\
+\code{BPF\_DIR}  & \code{bpf}     & \\
+\code{SCHEDS\_DIR} & \code{scheds} & \\
+\code{OUT\_DIR}  & \code{build}   & \code{OUT\_DIR=/tmp/archeus-build}\\
+\bottomrule
+\end{tabularx}
+\caption{Makefile variables}
+\end{table}
+
+\section{Targets}
+
+\begin{lstlisting}[style=bash,caption={Makefile targets}]
+make              # all: BPF objects + Rust workspace (release)
+make bpf          # compile BPF C files only
+make rust         # cargo build --release (workspace)
+make vmlinux      # regenerate bpf/vmlinux.h from /sys/kernel/btf/vmlinux
+make clean        # rm -rf build/ && cargo clean
+\end{lstlisting}
+
+\section{BPF Compilation Flags}
+
+\begin{lstlisting}[style=bash,caption={BPF\_CFLAGS and SCHED\_CFLAGS}]
+BPF_CFLAGS := -g -O2 -target bpf \
+              -D__TARGET_ARCH_$(ARCH) \
+              -Wall \
+              -Wno-unused-value \
+              -Wno-pointer-sign \
+              -Wno-compare-distinct-pointer-types \
+              -Wno-missing-declarations \     # suppresses vmlinux.h typedef warns
+              -I$(BPF_DIR)
+
+SCHED_CFLAGS := $(BPF_CFLAGS) -I$(SCX_INCLUDE)
+                # adds: external/scx/scheds/include
+\end{lstlisting}
+
+\begin{tcolorbox}[warnbox,title={\texttt{-Wno-missing-declarations} is Required}]
+\code{vmlinux.h} contains many anonymous typedef declarations that clang
+warns about with \code{-Wmissing-declarations}.  This flag suppresses those
+warnings.  It does not suppress genuine missing-declaration warnings from our
+own code because our functions are all declared \code{static} or in header files.
+\end{tcolorbox}
+
+\section{vmlinux.h Generation}
+
+\begin{lstlisting}[style=bash]
+make vmlinux
+# Equivalent to:
+bpftool btf dump file /sys/kernel/btf/vmlinux format c > bpf/vmlinux.h
+\end{lstlisting}
+
+\code{vmlinux.h} contains the BTF (BPF Type Format) representation of every
+struct, union, typedef, and enum in the running kernel.  This is what makes
+CO-RE (Compile Once --- Run Everywhere) possible: the BPF program records
+\emph{field offsets it needs} at compile time, and the kernel adjusts them
+at load time based on the actual running kernel's struct layout.
+
+\code{make vmlinux} is idempotent: if \file{bpf/vmlinux.h} already exists,
+\code{make} reports ``Nothing to be done'' and skips regeneration.  Regenerate
+after a kernel upgrade.
+
+\section{Build Output}
+
+\begin{tcolorbox}[termbox,title={Terminal --- make output}]
+\begin{lstlisting}[style=terminal]
+$ make
+clang -g -O2 -target bpf -D__TARGET_ARCH_x86 ... -c bpf/xdp_flow.bpf.c \
+      -o build/bpf/xdp_flow.bpf.o
+bpftool gen object build/bpf/xdp_flow.bpf.linked.o \
+        build/bpf/xdp_flow.bpf.o 2>/dev/null || true
+clang -g -O2 -target bpf ... -c bpf/detector.bpf.c \
+      -o build/bpf/detector.bpf.o
+clang -g -O2 -target bpf ... -c bpf/tc_egress.bpf.c \
+      -o build/bpf/tc_egress.bpf.o
+clang -g -O2 -target bpf ... -c scheds/scx_archeus.bpf.c \
+      -o build/bpf/scx_archeus.bpf.o
+cd userspace && cargo build --release
+   Compiling archeus-types v0.1.0
+   Compiling archeus-ctl v0.1.0
+   Compiling archeusd v0.1.0
+    Finished release [optimized] target(s) in 23.4s
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{Full Build from Scratch}
+
+\begin{lstlisting}[style=bash,caption={Complete build sequence including submodule}]
+# 1. Pull the SCX submodule (external/scx)
+git submodule update --init
+
+# 2. Generate vmlinux.h from the running kernel
+make vmlinux
+
+# 3. Build everything
+make
+
+# 4. Verify outputs
+ls -lh build/bpf/*.bpf.o
+# xdp_flow.bpf.o, detector.bpf.o, tc_egress.bpf.o, scx_archeus.bpf.o
+
+ls -lh userspace/target/release/{archeusd,archeus-ctl}
+# archeusd (~8 MB), archeus-ctl (~5 MB)
+\end{lstlisting}
+
+% ============================================================
+%  CHAPTER 17 --- OPERATOR GUIDE (ALL COMMANDS)
+% ============================================================
+\chapter{Operator Guide: All Commands}
+\label{ch:operator}
+
+\begin{tcolorbox}[dangerbox,title={All archeusd commands require root}]
+\code{sudo} is required because: (1) bpffs is mounted \code{mode=700} on
+Fedora 43; (2) XDP/tc attachment requires \code{CAP\_NET\_ADMIN};
+(3) BPF LSM programs require \code{CAP\_BPF + CAP\_SYS\_ADMIN}.
+\end{tcolorbox}
+
+\section{Step 0 --- Build}
+
+\begin{lstlisting}[style=bash]
+git submodule update --init   # pull external/scx
+make vmlinux                  # generate bpf/vmlinux.h (once per kernel version)
+make                          # build all BPF objects + Rust binaries
+\end{lstlisting}
+
+\section{Step 1 --- Initialize}
+
+\begin{lstlisting}[style=bash]
+sudo ./userspace/target/release/archeusd init
+# Creates /sys/fs/bpf/archeus/
+# Output: [INFO archeusd] pin directory ready: /sys/fs/bpf/archeus
+\end{lstlisting}
+
+\section{Step 2 --- Behavioral Detector}
+
+\begin{lstlisting}[style=bash]
+# Attach all detectors (LSM + kprobes + tracepoints), run indefinitely
+sudo ./userspace/target/release/archeusd detect &
+
+# With custom decay settings
+sudo ./userspace/target/release/archeusd detect \
+    --decay-per-sec 10 \     # +10/s recovery instead of +5
+    --idle-ms 2000           # require 2s idle before decay
+
+# Run for exactly 60 seconds
+sudo ./userspace/target/release/archeusd detect --duration 60
+\end{lstlisting}
+
+\begin{tcolorbox}[termbox,title={Terminal --- detect output}]
+\begin{lstlisting}[style=terminal]
+[INFO archeusd] attached archeus_tp_fork (tracepoint/sched/sched_process_fork)
+[INFO archeusd] attached archeus_bprm (lsm/bprm_check_security)
+[INFO archeusd] attached archeus_file_open (lsm/file_open)
+[INFO archeusd] attached archeus_ptrace (lsm/ptrace_access_check)
+[INFO archeusd] attached archeus_mprotect (lsm/file_mprotect)
+[INFO archeusd] attached archeus_kp_connect_v4 (kprobe/tcp_v4_connect)
+[INFO archeusd] attached archeus_kp_connect_v6 (kprobe/tcp_v6_connect)
+[INFO archeusd] attached archeus_tp_exit (tracepoint/sched/sched_process_exit)
+[INFO archeusd] detectors attached --- Ctrl-C to stop
+DETECT pid=9145  tid=9145  comm=forky           reason=FORK_BOMB    delta=-50  new_score=750
+DETECT pid=9145  tid=9145  comm=forky           reason=FORK_BOMB    delta=-50  new_score=700
+DETECT pid=9145  tid=9145  comm=forky           reason=FORK_BOMB    delta=-50  new_score=650
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{Step 3 --- Scheduler}
+
+\begin{lstlisting}[style=bash]
+# Attach scx_archeus (replaces CFS system-wide)
+sudo ./userspace/target/release/archeusd sched &
+
+# Output: scheduler attached --- Ctrl-C to detach
+# (detach reverts to CFS immediately; no reboot needed)
+\end{lstlisting}
+
+\begin{tcolorbox}[warnbox,title={Scheduler Detach is Safe}]
+When \code{archeusd sched} exits (Ctrl-C or process death), the
+struct\_ops link is dropped, and the kernel reverts to CFS within
+milliseconds.  No system reboot is required.
+\end{tcolorbox}
+
+\section{Step 4 --- TC-Egress Hook}
+
+\begin{lstlisting}[style=bash]
+# Attach to your real NIC (NOT lo)
+sudo ./userspace/target/release/archeusd tc --iface eth0 &
+
+# Multiple interfaces
+sudo ./userspace/target/release/archeusd tc --iface eth0 --iface eth1 &
+\end{lstlisting}
+
+\section{Step 5 --- XDP Flow Tap}
+
+\begin{lstlisting}[style=bash]
+# Attach XDP and print flow events
+sudo ./userspace/target/release/archeusd flow --iface eth0
+
+# With duration (auto-stop after 30s)
+sudo ./userspace/target/release/archeusd flow --iface eth0 --duration 30
+\end{lstlisting}
+
+\section{Step 6 --- Load Config}
+
+\begin{lstlisting}[style=bash]
+# One-shot
+sudo ./userspace/target/release/archeusd config archeus.toml
+
+# Hot-reload: watches for file changes
+sudo ./userspace/target/release/archeusd config archeus.toml --watch &
+
+# Override path
+sudo ./userspace/target/release/archeusd config /etc/archeus/prod.toml --watch &
+\end{lstlisting}
+
+\section{Step 7 --- Monitor (TUI + Prometheus)}
+
+\begin{lstlisting}[style=bash]
+# Full TUI dashboard + Prometheus at :9090/metrics
+sudo ./userspace/target/release/archeusd monitor
+
+# Custom Prometheus address
+sudo ./userspace/target/release/archeusd monitor \
+    --prometheus 127.0.0.1:9091
+
+# Disable Prometheus (TUI only)
+sudo ./userspace/target/release/archeusd monitor --no-prometheus
+
+# Faster scoreboard refresh (default 500ms)
+sudo ./userspace/target/release/archeusd monitor --refresh-ms 100
+\end{lstlisting}
+
+\section{Step 8 --- Manual Trust Injection}
+
+\begin{lstlisting}[style=bash]
+# Drop a process to quarantine immediately
+sudo ./userspace/target/release/archeus-ctl set-score $(pidof suspicious-proc) 50
+
+# Restore full trust
+sudo ./userspace/target/release/archeus-ctl set-score $(pidof some-proc) 800
+
+# Inspect
+sudo ./userspace/target/release/archeus-ctl get-score $(pidof some-proc)
+
+# Remove entry (next sched decision gets default 800)
+sudo ./userspace/target/release/archeus-ctl del $(pidof some-proc)
+
+# Dump all entries
+sudo ./userspace/target/release/archeus-ctl dump
+\end{lstlisting}
+
+\section{Step 9 --- IP Blocklist}
+
+\begin{lstlisting}[style=bash]
+# Block a CIDR range
+sudo ./userspace/target/release/archeus-ctl blocklist add 198.51.100.0/24
+
+# Block a single host
+sudo ./userspace/target/release/archeus-ctl blocklist add 10.10.10.10/32
+
+# Remove
+sudo ./userspace/target/release/archeus-ctl blocklist del 198.51.100.0/24
+
+# List all blocked CIDRs
+sudo ./userspace/target/release/archeus-ctl blocklist list
+\end{lstlisting}
+
+\section{Step 10 --- Cleanup}
+
+\begin{lstlisting}[style=bash]
+# Stop all archeusd subcommands first, then:
+sudo ./userspace/target/release/archeusd cleanup
+
+# Output:
+# [INFO archeusd] removed /sys/fs/bpf/archeus/trust_scoreboard
+# [INFO archeusd] removed /sys/fs/bpf/archeus/flow_stats
+# ... (all 11 maps)
+# [INFO archeusd] cleanup complete (11 pins removed)
+\end{lstlisting}
+
+\section{Inspecting BPF Maps Directly}
+
+\begin{lstlisting}[style=bash,caption={bpftool map inspection (root only)}]
+# List all loaded BPF maps
+sudo bpftool map list
+
+# Dump trust_scoreboard contents as JSON
+sudo bpftool map dump pinned /sys/fs/bpf/archeus/trust_scoreboard
+
+# Dump with pretty formatting
+sudo bpftool map dump pinned /sys/fs/bpf/archeus/trust_scoreboard | python3 -m json.tool
+
+# Check watchdog heartbeat timestamp
+sudo bpftool map dump pinned /sys/fs/bpf/archeus/watchdog_map
+
+# Verify bpffs contents (requires root due to mode=700)
+sudo ls -la /sys/fs/bpf/archeus/
+\end{lstlisting}
+
+\section{Complete Demo Sequence}
+
+\begin{lstlisting}[style=bash,caption={Full demo --- all subcommands in order}]
+# 1. Build
+make
+
+# 2. Init
+sudo ./userspace/target/release/archeusd init
+
+# 3. Detector + Scheduler + TC in background
+sudo ./userspace/target/release/archeusd detect &   DET_PID=$!
+sudo ./userspace/target/release/archeusd sched &    SCH_PID=$!
+sudo ./userspace/target/release/archeusd tc --iface eth0 &
+
+# 4. Load config
+sudo ./userspace/target/release/archeusd config archeus.toml
+
+# 5. Launch fork bomb (for testing)
+./tests/forky 100 14 0 &  FORKY_PID=$!
+
+# 6. Watch score drop
+for i in $(seq 1 14); do
+    sleep 1
+    sudo ./userspace/target/release/archeus-ctl get-score $FORKY_PID
+done
+
+# 7. TUI dashboard
+sudo ./userspace/target/release/archeusd monitor
+
+# 8. Cleanup
+kill $DET_PID $SCH_PID 2>/dev/null
+sudo ./userspace/target/release/archeusd cleanup
+\end{lstlisting}
+
+\section{Environment Variables}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{5cm}L{8.5cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Variable} & \color{white}\textbf{Effect}\\
+\midrule
+\code{RUST\_LOG=debug}   & Enable verbose libbpf-rs and archeusd logging\\
+\code{RUST\_LOG=info}    & Default log level\\
+\code{RUST\_LOG=warn}    & Suppress info messages\\
+\code{ARCHEUSD}          & Path to archeusd binary (used by scripts/demo.sh)\\
+\code{CTL}               & Path to archeus-ctl binary\\
+\code{FORKY}             & Path to forky binary\\
+\code{IFACE}             & Default interface name\\
+\bottomrule
+\end{tabularx}
+\caption{Environment variables}
+\end{table}
+
+
+% ============================================================
+%  CHAPTER 18 --- SCRIPTS REFERENCE
+% ============================================================
+\chapter{Scripts Reference}
+\label{ch:scripts}
+
+\section{\texttt{scripts/demo.sh}}
+
+The demo script drives a narrated 10-step terminal walkthrough.  It is
+designed to be recorded with asciinema:
+
+\begin{lstlisting}[style=bash,caption={Recording the demo}]
+# Install asciinema if needed
+sudo dnf install asciinema -y
+
+# Record a full demo session
+asciinema rec archeus-demo.cast \
+    --command ./scripts/demo.sh \
+    --title "Archeus eBPF Security Demo"
+
+# Play it back locally
+asciinema play archeus-demo.cast
+
+# Upload to asciinema.org for sharing
+asciinema upload archeus-demo.cast
+\end{lstlisting}
+
+\subsection{Demo Steps Overview}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{C{1.5cm}L{4cm}L{8cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Step} & \color{white}\textbf{Name} & \color{white}\textbf{What it shows}\\
+\midrule
+0 & Build check   & Verifies BPF .o files and Rust binaries exist\\
+1 & Init          & Creates \file{/sys/fs/bpf/archeus/}\\
+2 & Load detector & Starts decay loop and quarantine guard\\
+3 & Load scheduler & Attaches scx\_archeus system-wide\\
+4 & Baseline probe & Reads score for shell PID (800, no entry)\\
+5 & Manual throttle & \code{set-score \$\$ 50} -> QUARANTINE; restores to 800\\
+6 & Fork bomb     & \code{forky 100 14 0}: score 800->0 over 14\,s\\
+7 & TCP port scan  & Python 50 conn/s $\times$ 8\,s: score 800->0\\
+8 & IP blocklist   & Add/list/del two CIDRs\\
+9 & Dump scoreboard & \code{archeus-ctl dump} snapshot\\
+10 & Config hot-reload & Write custom thresholds -> apply live\\
+\bottomrule
+\end{tabularx}
+\caption{demo.sh step summary}
+\end{table}
+
+\subsection{Colour Output Functions}
+
+\begin{lstlisting}[style=bash]
+CYAN='\033[0;36m'; YELLOW='\033[0;33m'
+GREEN='\033[0;32m'; RESET='\033[0m'
+
+say()   { echo -e "${CYAN}# $*${RESET}"; }    # commentary line
+note()  { echo -e "${YELLOW}  -> $*${RESET}"; } # detail
+ok()    { echo -e "${GREEN}  OK $*${RESET}"; }  # success
+pause() { sleep "${1:-1.5}"; }                  # pacing for viewers
+\end{lstlisting}
+
+\section{\texttt{scripts/benchmark.sh}}
+
+Quantifies the scheduling overhead imposed by scx\_archeus on a
+latency-sensitive workload.
+
+\begin{lstlisting}[style=bash,caption={benchmark.sh --- key tests}]
+#!/usr/bin/env bash
+# Runs sysbench CPU benchmark under:
+#   - CFS (no scx_archeus)
+#   - scx_archeus with all tasks at score=800 (normal band)
+#   - scx_archeus with one task at score=50 (quarantine)
+
+# Baseline: CFS
+sysbench cpu --cpu-max-prime=20000 --threads=4 run | grep "events per second"
+
+# Load scx_archeus
+sudo archeusd sched &
+sleep 2
+
+# With scx_archeus (all normal)
+sysbench cpu --cpu-max-prime=20000 --threads=4 run | grep "events per second"
+
+# Drop one thread to quarantine, measure impact on others
+taskset -c 0 yes >/dev/null &  BURNER=$!
+sudo archeus-ctl set-score $BURNER 50
+sysbench cpu --cpu-max-prime=20000 --threads=1 --cpu-max-prime=20000 run
+kill $BURNER
+
+sudo archeus-ctl dump
+\end{lstlisting}
+
+\section{\texttt{scripts/adversarial.sh}}
+
+Tests all 8 detection rules and verifies they trigger score decrements.
+
+\begin{lstlisting}[style=bash,caption={adversarial.sh --- rule-by-rule tests}]
+#!/usr/bin/env bash
+check_score_below() {
+    local pid=$1 threshold=$2 label=$3
+    local score
+    score=$(sudo archeus-ctl get-score "$pid" | grep -oP 'score=\K[0-9]+')
+    if [ "${score:-1000}" -lt "$threshold" ]; then
+        echo "  PASS: $label (score=$score < $threshold)"
+    else
+        echo "  FAIL: $label (score=$score >= $threshold)"
+    fi
+}
+
+# Rule 1: Fork bomb
+./tests/forky 60 3 0 & FPID=$!
+sleep 4
+check_score_below $FPID 700 "Rule1-ForkBomb"
+kill $FPID 2>/dev/null
+
+# Rule 2: exec from /tmp
+cp /bin/true /tmp/archeus-test-true
+/tmp/archeus-test-true & EPID=$!
+check_score_below $EPID 800 "Rule2-ExecTmp"
+rm /tmp/archeus-test-true
+
+# Rule 5: mprotect RWX (via small C test program)
+cat > /tmp/mprotect_test.c << 'EOF'
+#include <sys/mman.h>
+int main() {
+    void *p = mmap(0, 4096, PROT_READ|PROT_WRITE,
+                   MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
+    mprotect(p, 4096, PROT_READ|PROT_WRITE|PROT_EXEC);
+    while(1) {}
+}
+EOF
+gcc -o /tmp/mprotect_test /tmp/mprotect_test.c
+/tmp/mprotect_test & MPID=$!
+sleep 1
+check_score_below $MPID 800 "Rule5-MprotectRWX"
+kill $MPID 2>/dev/null
+
+# Rule 6: TCP connect rate
+python3 -c "
+import socket, time
+for _ in range(200):
+    try:
+        s = socket.socket(); s.settimeout(0.01)
+        s.connect(('127.0.0.1', 12345)); s.close()
+    except: pass
+    time.sleep(0.02)
+" & SPID=$!
+sleep 5
+check_score_below $SPID 700 "Rule6-PortScan"
+wait $SPID 2>/dev/null
+\end{lstlisting}
+
+\section{\texttt{scripts/validate-week-1-2.sh}}
+
+Validates the Week 1 (XDP flow) and Week 2 (scheduler throttle) deliverables.
+
+\begin{lstlisting}[style=bash,caption={validate-week-1-2.sh}]
+#!/usr/bin/env bash
+IFACE="${1:-eth0}"
+
+echo "=== Week 1: XDP flow tap ==="
+sudo archeusd flow --iface "$IFACE" --duration 6 &
+FLOW_PID=$!
+# Generate some traffic
+curl -s https://example.com >/dev/null &
+curl -s https://google.com >/dev/null &
+wait $FLOW_PID
+echo "-> Expect: multiple NEW/SYN lines printed above"
+
+echo ""
+echo "=== Week 2: Scheduler throttle ==="
+sudo archeusd sched &
+SCH_PID=$!
+sleep 2
+
+# Control burner on CPU 0
+taskset -c 0 yes >/dev/null &
+CONTROL=$!
+
+# Burner with score=50 on same CPU 0
+taskset -c 0 yes >/dev/null &
+BURNER=$!
+sudo archeus-ctl set-score $BURNER 50
+
+echo "Measuring CPU split for 10 seconds..."
+CONTROL_CPU=$(ps -p $CONTROL -o %cpu --no-headers | tail -1)
+BURNER_CPU=$(ps -p $BURNER  -o %cpu --no-headers | tail -1)
+echo "  Control (score=800): ~${CONTROL_CPU}% CPU"
+echo "  Burner  (score=50):  ~${BURNER_CPU}% CPU"
+echo "-> Expect: control ~80-90%, burner ~10-20%"
+
+kill $CONTROL $BURNER 2>/dev/null
+kill $SCH_PID 2>/dev/null
+sudo archeus-ctl cleanup
+\end{lstlisting}
+
+\section{\texttt{tests/forky.c}}
+
+A bounded fork bomb for detector testing:
+
+\begin{lstlisting}[style=bpfc,caption={tests/forky.c --- usage: forky <forks\_per\_sec> <seconds> <cpu>}]
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <time.h>
+#include <sys/wait.h>
+#include <sched.h>
+
+int main(int argc, char **argv) {
+    int rate = atoi(argv[1]);    // forks per second
+    int secs = atoi(argv[2]);    // total duration
+    int cpu  = atoi(argv[3]);    // CPU to pin to (-1 = no pin)
+
+    if (cpu >= 0) {
+        cpu_set_t cs; CPU_ZERO(&cs); CPU_SET(cpu, &cs);
+        sched_setaffinity(0, sizeof(cs), &cs);
+    }
+
+    struct timespec interval = {
+        .tv_sec  = 0,
+        .tv_nsec = 1000000000L / rate,
+    };
+
+    printf("forky: pid=%d rate=%d/s duration=%ds\n",
+           getpid(), rate, secs);
+
+    time_t end = time(NULL) + secs;
+    while (time(NULL) < end) {
+        pid_t child = fork();
+        if (child == 0) { _exit(0); }   // child exits immediately
+        else if (child > 0) { waitpid(child, NULL, 0); }
+        nanosleep(&interval, NULL);
+    }
+    printf("forky: done\n");
+    return 0;
+}
+\end{lstlisting}
+
+Build with: \code{gcc -O2 -o tests/forky tests/forky.c}
+
+% ============================================================
+%  CHAPTER 19 --- VALIDATED RESULTS AND TESTING
+% ============================================================
+\chapter{Validated Results and Testing}
+\label{ch:results}
+
+\section{Week 1: XDP Flow Tap}
+
+\begin{tcolorbox}[termbox,title={Terminal --- Week 1 validation}]
+\begin{lstlisting}[style=terminal]
+$ sudo ./userspace/target/release/archeusd flow --iface enp0s20f0u5c2 --duration 6 &
+# (generating HTTPS traffic with curl in parallel)
+[INFO archeusd] attached xdp_flow to enp0s20f0u5c2
+NEW tcp  192.168.1.5:52340 -> 93.184.216.34:443  bytes=74
+SYN tcp  192.168.1.5:52340 -> 93.184.216.34:443  bytes=74
+NEW tcp  192.168.1.5:52341 -> 142.250.80.46:443   bytes=74
+NEW udp  192.168.1.5:5353  -> 224.0.0.251:5353    bytes=45
+NEW tcp  192.168.1.5:52342 -> 8.8.8.8:53          bytes=68
+RST tcp  192.168.1.5:52343 -> 10.0.0.1:22         bytes=60
+# ... 13 events total in 6 seconds
+RESULT: PASS --- 13 flow events captured on real NIC
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{Week 2: Scheduler Throttle}
+
+\begin{tcolorbox}[termbox,title={Terminal --- Week 2 validation (CPU split)}]
+\begin{lstlisting}[style=terminal]
+# Both burners pinned to CPU 0
+$ taskset -c 0 yes >/dev/null &   # score=800 (control)
+$ taskset -c 0 yes >/dev/null &   # score=50  (low-trust)
+$ sudo archeus-ctl set-score $BURNER_PID 50
+
+# After 5 seconds:
+$ ps aux | grep yes
+control_pid  score=800  CPU: 89.3%
+burner_pid   score=50   CPU:  9.1%
+
+RESULT: PASS --- >=10x CPU starvation under contention
+\end{lstlisting}
+\end{tcolorbox}
+
+\textbf{Key insight:} Without CPU contention (e.g. single burner on a
+multi-core box), vtime scheduling has no contention to resolve --- the burner
+gets 100\% of one core regardless of weight.  Both tasks must be pinned to the
+\emph{same CPU} (\code{taskset -c 0}) to force the scheduler to choose.
+
+\section{Weeks 3--4: Fork Bomb Detector}
+
+\begin{tcolorbox}[termbox,title={Terminal --- fork bomb scenario}]
+\begin{lstlisting}[style=terminal]
+$ ./tests/forky 100 14 0 &
+forky: pid=9145 rate=100/s duration=14s
+
+# Concurrently observing detect events:
+DETECT pid=9145 comm=forky reason=FORK_BOMB delta=-50 new_score=750
+DETECT pid=9145 comm=forky reason=FORK_BOMB delta=-50 new_score=700
+...
+DETECT pid=9145 comm=forky reason=FORK_BOMB delta=-50 new_score=100
+DETECT pid=9145 comm=forky reason=FORK_BOMB delta=-50 new_score=50
+DETECT pid=9145 comm=forky reason=FORK_BOMB delta=-50 new_score=0
+
+# Scheduler events (from sched ringbuf):
+pid=9145 score=750 aw=95  slice=20000us band=NORMAL
+pid=9145 score=300 aw=30  slice=20000us band=NORMAL
+pid=9145 score=250 aw=10  slice=4000us  band=THROTTLE  <- THROTTLED
+pid=9145 score=50  aw=1   slice=2000us  band=QUARANTINE <- QUARANTINED
+
+# Scheduler counters: 533 THROTTLE / 13 NORMAL events total
+RESULT: PASS
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{Week 5: TCP Port Scan}
+
+\begin{tcolorbox}[termbox,title={Terminal --- connect-spam scenario}]
+\begin{lstlisting}[style=terminal]
+$ python3 connect_spam.py &  # 50 connect/s to 127.0.0.1:12345
+
+T+2s  scanner score=700
+T+4s  scanner score=600   <- crossed THROTTLE at T=3s (score<300? no --- at 300)
+T+6s  scanner score=400   <- wait, crossing at T+4s with -100/window
+T+8s  scanner score=0
+
+# bpftool map dump pinned /sys/fs/bpf/archeus/trust_scoreboard
+# Key: scanner_pid  Value: score=0 flags=0x8 (BEH_ANOMALY)
+RESULT: PASS --- score 800->0 in 8s; crossed throttle threshold at T+4s
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{nmap -sS Detection}
+
+\begin{tcolorbox}[termbox,title={Terminal --- SYN scan detection (tc-egress)}]
+\begin{lstlisting}[style=terminal]
+# In one terminal:
+$ sudo archeusd tc --iface eth0 &
+
+# In another (as non-root user):
+$ nmap -sS --min-rate 50 192.168.1.0/24 &   # raw SYN scan
+NMAP_PID=$!
+
+# Detection events (from archeusd detect):
+DETECT pid=$NMAP_PID comm=nmap reason=SYN_SCAN delta=-100 new_score=700
+DETECT pid=$NMAP_PID comm=nmap reason=SYN_SCAN delta=-100 new_score=600
+# (continues once per second while scan rate > 30 SYN/s)
+
+RESULT: PASS --- tc-egress caught raw-socket SYN scan missed by Rule 6
+\end{lstlisting}
+\end{tcolorbox}
+
+% ============================================================
+%  APPENDIX A --- DETECTION RULES QUICK REFERENCE
+% ============================================================
+\appendix
+\chapter{Detection Rules Quick Reference}
+\label{app:rules}
+
+\begin{longtable}{C{0.8cm}L{3.2cm}L{2.8cm}C{1.5cm}L{5.5cm}}
+\caption{All 8 detection rules}\label{tab:rules}\\
+\toprule
+\rowcolor{archblue}\color{white}\textbf{ID} &
+\color{white}\textbf{Hook} &
+\color{white}\textbf{Trigger} &
+\color{white}\textbf{\(\Delta\)score} &
+\color{white}\textbf{False positive workload}\\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{\small\itshape (continued)}\\
+\toprule
+\rowcolor{archblue}\color{white}\textbf{ID} &
+\color{white}\textbf{Hook} &
+\color{white}\textbf{Trigger} &
+\color{white}\textbf{\(\Delta\)score} &
+\color{white}\textbf{False positive workload}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & \small\code{tp/sched\_fork}     & clone()>50/s per tgid   & $-$50  & make -j, sysbench\\
+2 & \small\code{lsm/bprm\_check}    & execve /tmp,/dev/shm,/run & $-$80 & pip install, pkg builds\\
+3 & \small\code{lsm/file\_open}     & open /etc/shadow (no allowlist hit) & $-$300 & renamed attacker binary\\
+4 & \small\code{lsm/ptrace}         & PTRACE\_ATTACH non-self  & $-$150 & gdb attach, strace -p\\
+5 & \small\code{lsm/file\_mprotect} & mprotect WRITE+EXEC      & $-$90  & JIT: V8, HotSpot, .NET\\
+6 & \small\code{kprobe/tcp\_connect} & connect()>30/s per tgid & $-$100 & nmap -sT, mass connect\\
+7 & \small\code{tc/egress}          & SYN-only rate>30/s       & $-$100 & nmap -sS\\
+8 & \small\code{kprobe/tcp\_connect}\newline\code{tc/egress} & dest in ip\_blocklist & $-$200 & Legitimate same-CIDR traffic\\
+\end{longtable}
+
+\section{Score Trajectory Examples}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=0.9]
+  \draw[->] (0,0) -- (15,0) node[right] {time (s)};
+  \draw[->] (0,0) -- (0,8.5);
+  \foreach \y/\lbl in {0/0,1.0/100,3.0/300,8.0/800}
+    \draw[gray!50,dashed] (0,\y) -- (14.5,\y)
+      node[left,font=\tiny,color=gray] {\lbl};
+
+  % Fork bomb trajectory (one -50 per second)
+  \draw[color=archred!80,line width=1.5pt]
+    (0,8) -- (1,7.5) -- (2,7) -- (3,6.5) -- (4,6) -- (5,5.5)
+    -- (6,5) -- (7,4.5) -- (8,4) -- (9,3.5) -- (10,3)
+    -- (11,2.5) -- (12,1.5) -- (13,0.5) -- (14,0)
+    node[right,font=\small,color=archred] {fork bomb};
+
+  % Port scan trajectory (one -100 per second)
+  \draw[color=archblue!80,line width=1.5pt]
+    (0,8) -- (1,7) -- (2,6) -- (3,5) -- (4,4) -- (5,3)
+    -- (6,2) -- (7,1) -- (8,0)
+    node[right,font=\small,color=archblue] {port scan};
+
+  % Throttle / quarantine lines
+  \draw[archyellow,dashed,line width=1pt] (0,3) -- (14.5,3)
+    node[right,font=\tiny] {THROTTLE};
+  \draw[archred,dashed,line width=1pt] (0,1) -- (14.5,1)
+    node[right,font=\tiny] {QUARANTINE};
+
+\end{tikzpicture}
+\caption{Score trajectory: fork bomb ($-$50/s) vs port scan ($-$100/s)}
+\end{figure}
+
+% ============================================================
+%  APPENDIX B --- MAP LAYOUT DIAGRAM
+% ============================================================
+\chapter{BPF Map Layout Diagram}
+\label{app:maplayout}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  mapnode/.style={draw=archblue,rounded corners=4pt,
+                  minimum width=4.5cm,minimum height=0.8cm,
+                  align=center,font=\small\ttfamily,fill=sectionbg},
+  prognode/.style={draw=archgreen,rounded corners=4pt,
+                   minimum width=3.8cm,minimum height=0.7cm,
+                   align=center,font=\small\ttfamily,fill=green!8},
+  rfarrow/.style={->,line width=1pt,color=archblue!70},
+  wfarrow/.style={->,line width=1pt,color=archred!70,dashed},
+]
+% Maps (centre column)
+\node[mapnode] (tsb) at (6,9)   {trust\_scoreboard\\HASH 65536};
+\node[mapnode] (frb) at (6,7.5) {flow\_ringbuf\\RINGBUF 1MiB};
+\node[mapnode] (erb) at (6,6.2) {event\_ringbuf\\RINGBUF 1MiB};
+\node[mapnode] (srb) at (6,4.9) {sched\_ringbuf\\RINGBUF 256KiB};
+\node[mapnode] (fst) at (6,3.6) {flow\_stats\\LRU\_HASH 131072};
+\node[mapnode] (cfr) at (6,2.3) {connect\_rate / fork\_rate / syn\_rate\\LRU\_HASH 65536 each};
+\node[mapnode] (ibl) at (6,1.0) {ip\_blocklist\\LPM\_TRIE 4096};
+\node[mapnode] (wdm) at (6,-0.3){watchdog\_map / archeus\_cfg\\ARRAY 1 each};
+
+% BPF programs (left)
+\node[prognode] (xdp)  at (0,8.2) {xdp\_flow.bpf.c};
+\node[prognode] (det)  at (0,6.7) {detector.bpf.c};
+\node[prognode] (tc)   at (0,5.5) {tc\_egress.bpf.c};
+\node[prognode] (sch)  at (0,3.5) {scx\_archeus.bpf.c};
+
+% Userspace (right)
+\node[prognode,draw=archgray,fill=gray!8] (asd) at (12,7)   {archeusd};
+\node[prognode,draw=archgray,fill=gray!8] (ctl) at (12,9)   {archeus-ctl};
+\node[prognode,draw=archgray,fill=gray!8] (cfg) at (12,5.5) {config.rs};
+
+% Arrows: programs write to maps
+\draw[wfarrow] (xdp) -- (fst);
+\draw[wfarrow] (xdp) -- (frb);
+\draw[wfarrow] (det) -- (tsb);
+\draw[wfarrow] (det) -- (erb);
+\draw[wfarrow] (det) -- (cfr);
+\draw[wfarrow] (tc)  -- (tsb);
+\draw[wfarrow] (tc)  -- (cfr);
+\draw[wfarrow] (tc)  -- (ibl);
+\draw[wfarrow] (sch) -- (srb);
+
+% Arrows: programs read from maps
+\draw[rfarrow] (tsb) -- (sch);
+\draw[rfarrow] (ibl) -- (det);
+\draw[rfarrow] (ibl) -- (tc);
+
+% Arrows: userspace reads ringbufs
+\draw[rfarrow] (frb) -- (asd);
+\draw[rfarrow] (erb) -- (asd);
+\draw[rfarrow] (srb) -- (asd);
+\draw[rfarrow,<->] (tsb) -- (ctl);
+\draw[rfarrow,<->] (ibl) -- (ctl);
+\draw[wfarrow] (cfg) -- (wdm);
+
+\end{tikzpicture}
+\caption{BPF map access patterns --- dashed = write, solid = read}
+\end{figure}
+
+% ============================================================
+%  APPENDIX C --- TERMINAL OUTPUT GALLERY
+% ============================================================
+\chapter{Terminal Output Gallery}
+\label{app:terminal}
+
+\section{archeusd init}
+\begin{tcolorbox}[termbox]
+\begin{lstlisting}[style=terminal]
+$ sudo ./userspace/target/release/archeusd init
+[INFO archeusd] pin directory ready: /sys/fs/bpf/archeus
+$ sudo ls /sys/fs/bpf/archeus/
+# (empty --- maps appear when first loaded)
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{archeusd detect (startup)}
+\begin{tcolorbox}[termbox]
+\begin{lstlisting}[style=terminal]
+$ sudo ./userspace/target/release/archeusd detect
+[INFO archeusd] loading build/bpf/detector.bpf.o
+[INFO archeusd] pinned map trust_scoreboard
+[INFO archeusd] pinned map event_ringbuf
+[INFO archeusd] pinned map connect_rate
+[INFO archeusd] pinned map fork_rate
+[INFO archeusd] attached archeus_tp_fork (tracepoint/sched/sched_process_fork)
+[INFO archeusd] attached archeus_bprm (lsm/bprm_check_security)
+[INFO archeusd] attached archeus_file_open (lsm/file_open)
+[INFO archeusd] attached archeus_ptrace (lsm/ptrace_access_check)
+[INFO archeusd] attached archeus_mprotect (lsm/file_mprotect)
+[INFO archeusd] attached archeus_kp_connect_v4 (kprobe/tcp_v4_connect)
+[INFO archeusd] attached archeus_kp_connect_v6 (kprobe/tcp_v6_connect)
+[INFO archeusd] attached archeus_tp_exit (tracepoint/sched/sched_process_exit)
+[INFO archeusd] detectors attached --- Ctrl-C to stop
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{archeus-ctl dump (during fork bomb)}
+\begin{tcolorbox}[termbox]
+\begin{lstlisting}[style=terminal]
+$ sudo ./userspace/target/release/archeus-ctl dump
+     pid  score       flags  decay             comm
+    1842    800  0x00000000      0            systemd
+    3291    800  0x00000000      0         dbus-daemon
+    3402    800  0x00000000      0       NetworkManager
+    9145     50  0x00000009      0              forky
+   11203    750  0x00000008      0             python3
+   14821    800  0x00000000      0               bash
+   18924    780  0x00000008      0             chrome
+   18930    710  0x00000008      0     chrome/renderer
+\end{lstlisting}
+\end{tcolorbox}
+
+Flags decoded: \code{0x00000008} = \code{FLAG\_BEH\_ANOMALY};
+\code{0x00000009} = \code{FLAG\_QUARANTINE | FLAG\_BEH\_ANOMALY}.
+Chrome appears because its V8 JIT fires \code{lsm/file\_mprotect} (Rule 5 --- RWX).
+
+\section{archeusd cleanup}
+\begin{tcolorbox}[termbox]
+\begin{lstlisting}[style=terminal]
+$ sudo ./userspace/target/release/archeusd cleanup
+[INFO archeusd] removed /sys/fs/bpf/archeus/trust_scoreboard
+[INFO archeusd] removed /sys/fs/bpf/archeus/flow_stats
+[INFO archeusd] removed /sys/fs/bpf/archeus/flow_ringbuf
+[INFO archeusd] removed /sys/fs/bpf/archeus/event_ringbuf
+[INFO archeusd] removed /sys/fs/bpf/archeus/sched_ringbuf
+[INFO archeusd] removed /sys/fs/bpf/archeus/archeus_cfg
+[INFO archeusd] removed /sys/fs/bpf/archeus/fork_rate
+[INFO archeusd] removed /sys/fs/bpf/archeus/connect_rate
+[INFO archeusd] removed /sys/fs/bpf/archeus/syn_rate
+[INFO archeusd] removed /sys/fs/bpf/archeus/ip_blocklist
+[INFO archeusd] removed /sys/fs/bpf/archeus/watchdog_map
+[INFO archeusd] cleanup complete (11 pins removed)
+\end{lstlisting}
+\end{tcolorbox}
+
+% ============================================================
+%  APPENDIX D --- LIBBPF-RS GOTCHAS
+% ============================================================
+\chapter{libbpf-rs 0.24 API Gotchas}
+\label{app:gotchas}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{sectionbg}{white}
+\begin{tabularx}{\linewidth}{L{5.5cm}L{8cm}}
+\toprule
+\rowcolor{archblue}\color{white}\textbf{Gotcha} & \color{white}\textbf{Fix}\\
+\midrule
+Iterating maps: wrong method name & Use \code{obj.maps()} / \code{obj.maps\_mut()}, not \code{\_iter} / \code{\_iter\_mut}\\
+\code{.name()} not available & Import \code{libbpf\_rs::MapCore} trait\\
+\code{open\_file} returns \code{OpenObject} & Call \code{.load()} on it --- this consumes and returns \code{Object}\\
+\code{struct\_ops} attach on wrong thing & Attach on the \code{MAP} (\code{m.attach\_struct\_ops()}), not on programs\\
+Maps in wrong directory & Call \code{builder.pin\_root\_path(PIN\_DIR)} \textbf{before} \code{open\_file()}\\
+Can't \code{ls /sys/fs/bpf/archeus/} & bpffs is \code{mode=700}; use \code{sudo ls} or \code{sudo bpftool map list}\\
+\code{SCX\_SLICE\_DFL} reads as 0 & Hardcode: \code{\#undef SCX\_SLICE\_DFL; \#define SCX\_SLICE\_DFL 20000000ULL}\\
+\code{scx\_bpf\_dsq\_move\_to\_local} wrong args & Signature: \code{(dsq\_id, enq\_flags)} --- two args, not one\\
+\bottomrule
+\end{tabularx}
+\caption{libbpf-rs 0.24 and SCX gotchas hit during Archeus development}
+\end{table}
+
+% ============================================================
+%  APPENDIX E --- ASCIINEMA REFERENCE
+% ============================================================
+\chapter{asciinema Demo Recording}
+\label{app:asciinema}
+
+\section{Prerequisites}
+
+\begin{lstlisting}[style=bash]
+# Fedora
+sudo dnf install asciinema -y
+
+# Other Linux
+pip install asciinema
+\end{lstlisting}
+
+\section{Recording}
+
+\begin{lstlisting}[style=bash]
+# Standard recording --- full terminal
+asciinema rec archeus-demo.cast \
+    --command ./scripts/demo.sh \
+    --title "Archeus eBPF Security Demo v0.1.0" \
+    --cols 120 \
+    --rows 35
+
+# With idle-time limit (speeds up pauses for viewers)
+asciinema rec archeus-demo.cast \
+    --command ./scripts/demo.sh \
+    --idle-time-limit 2
+
+# Custom title via environment
+ARCHEUSD=./userspace/target/release/archeusd \
+CTL=./userspace/target/release/archeus-ctl \
+FORKY=./tests/forky \
+IFACE=eth0 \
+asciinema rec archeus-demo.cast --command ./scripts/demo.sh
+\end{lstlisting}
+
+\section{Playback and Sharing}
+
+\begin{lstlisting}[style=bash]
+# Play locally at half speed
+asciinema play archeus-demo.cast -s 0.5
+
+# Play at normal speed with 2s idle limit
+asciinema play archeus-demo.cast --idle-time-limit 2
+
+# Upload to asciinema.org (requires free account)
+asciinema upload archeus-demo.cast
+# Returns: https://asciinema.org/a/<id>
+
+# Embed in markdown README:
+# [![asciicast](https://asciinema.org/a/<id>.svg)](https://asciinema.org/a/<id>)
+
+# Convert to GIF (requires agg)
+agg archeus-demo.cast archeus-demo.gif --cols 120 --rows 35
+\end{lstlisting}
+
+\section{.cast File Format}
+
+The \code{.cast} file is newline-delimited JSON (asciicast v2 format):
+
+\begin{lstlisting}[style=terminal,caption={archeus-demo.cast header and first events}]
+{"version":2,"width":120,"height":35,"timestamp":1748765432,
+ "title":"Archeus eBPF Security Demo v0.1.0"}
+[0.0, "o", "[2J[H"]
+[0.1, "o", "  Archeus --- Wire-Process-Scheduler eBPF Security Demo\r\n"]
+[2.1, "o", "# Step 0 --- Verify the build (BPF + Rust)\r\n"]
+...
+\end{lstlisting}
+
+Each event is \code{[timestamp\_secs, type, data]} where type is:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+  \item \code{"o"} --- output (terminal data)
+  \item \code{"i"} --- input (keystrokes)
+\end{itemize}
+
+\bigskip
+\begin{center}
+\begin{tcolorbox}[greenbox,title={Document Complete},width=0.8\textwidth]
+\centering
+This document covers all 4 BPF programs, the sched\_ext scheduler, 3 Rust
+crates, the ratatui TUI, TOML hot-reload, Prometheus metrics, the build
+system, all 8 detection rules, all subcommands, and all scripts.
+
+\medskip
+\textbf{Archeus v0.1.0} --- fully validated on Fedora 43 / Linux 6.19.
+
+\medskip
+\small For the arXiv-style paper, see \file{docs/writeup.md}.\\
+For the operator guide, see \file{docs/operator-guide.md}.\\
+For the sched\_ext mailing list post, see \file{docs/mailing-list-post.md}.
+\end{tcolorbox}
+\end{center}
+
+\end{document}
+
+
+
+

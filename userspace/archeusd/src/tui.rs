@@ -44,6 +44,7 @@ pub struct ScoreEntry {
     pub comm: String,
     pub score: u32,
     pub band: &'static str,
+    #[allow(dead_code)]
     pub flags: u32,
 }
 

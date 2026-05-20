@@ -32,11 +32,13 @@ SCHED_OBJS     := $(patsubst $(SCHEDS_DIR)/%.bpf.c,$(BPF_OUT)/%.bpf.o,$(SCHED_SR
 BPF_CFLAGS     := -g -O2 -target bpf -D__TARGET_ARCH_$(ARCH) \
                   -Wall -Wno-unused-value -Wno-pointer-sign \
                   -Wno-compare-distinct-pointer-types \
+                  -Wno-missing-declarations \
                   -I$(BPF_DIR)
 
 SCHED_CFLAGS   := -g -O2 -target bpf -D__TARGET_ARCH_$(ARCH) \
                   -Wall -Wno-unused-value -Wno-pointer-sign \
                   -Wno-compare-distinct-pointer-types \
+                  -Wno-missing-declarations \
                   -I$(BPF_DIR) -I$(SCX_INCLUDE)
 
 .PHONY: all bpf rust vmlinux clean dirs
