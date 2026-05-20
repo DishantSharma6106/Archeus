@@ -1,0 +1,30 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Archeus v0.1.0 full system architecture. \textbf {Blue} = BPF hook programs; \textbf {Amber} = BPF maps (trust\_scoreboard, archeus\_cfg, ring buffers, rate maps); \textbf {Indigo} = sched\_ext scheduler; \textbf {Green} = Rust userspace (archeusd, ratatui TUI, Prometheus, archeus-ctl). Solid arrows = hot-path data flow; dashed = drain / control path.\relax }}{5}{figure.caption.6}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Trust score bands and scheduler weights\relax }}{6}{figure.caption.7}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {8.1}{\ignorespaces Raw-socket SYN scan bypasses kprobe, caught by tc-egress\relax }}{29}{figure.caption.12}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Score trajectory: fork bomb ($-$50/s) vs port scan ($-$100/s)\relax }}{73}{figure.caption.20}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {B.1}{\ignorespaces BPF map access patterns --- dashed = write, solid = read\relax }}{74}{figure.caption.21}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsfinish 

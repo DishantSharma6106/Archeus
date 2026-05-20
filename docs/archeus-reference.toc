@@ -1,0 +1,163 @@
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Motivation}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Goals and Non-Goals}{1}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Goals (v0.1.0)}{1}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Non-Goals (v1) and Implementability Analysis}{1}{subsection.1.2.2}%
+\contentsline {section}{\numberline {1.3}Validated Results}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Repository Layout}{3}{section.1.4}%
+\contentsline {chapter}{\numberline {2}System Architecture}{4}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Overview}{4}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Data-Flow Narrative}{4}{section.2.2}%
+\contentsline {section}{\numberline {2.3}The Trust Score}{4}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Kernel and Toolchain Requirements}{6}{section.2.4}%
+\contentsline {chapter}{\numberline {3}Shared Types: \texttt {bpf/archeus.h}}{7}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Include Order (BPF Side)}{7}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Constants}{7}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Flag Bits (\texttt {task\_trust.flag\_bits})}{8}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Struct: \texttt {task\_trust}}{8}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Struct: \texttt {flow\_key}}{8}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Struct: \texttt {flow\_val}}{9}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Struct: \texttt {flow\_event}}{9}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Struct: \texttt {ip\_lpm\_key}}{9}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Struct: \texttt {archeus\_config}}{9}{section.3.9}%
+\contentsline {chapter}{\numberline {4}BPF Maps: \texttt {bpf/maps.bpf.h}}{11}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Map Inventory}{11}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Map Details}{11}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}\texttt {trust\_scoreboard}}{11}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}\texttt {flow\_stats}}{12}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Rate-State Maps (\texttt {fork\_rate}, \texttt {connect\_rate}, \texttt {syn\_rate})}{12}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}\texttt {ip\_blocklist}}{12}{subsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.2.5}\texttt {watchdog\_map}}{13}{subsection.4.2.5}%
+\contentsline {section}{\numberline {4.3}Shared-Map Coordination: First-Loader Wins}{13}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Score Engine: \texttt {bpf/score.bpf.h}}{14}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Detection Reason Codes}{14}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Struct: \texttt {detect\_event}}{14}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Function: \texttt {emit\_detect()}}{15}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Function: \texttt {score\_dec()}}{15}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Why a CAS Loop?}{16}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Floor Clamping}{16}{subsection.5.4.2}%
+\contentsline {section}{\numberline {5.5}Macro: \texttt {PATH\_PREFIX\_MATCH}}{16}{section.5.5}%
+\contentsline {chapter}{\numberline {6}XDP Flow Analyzer: \texttt {bpf/xdp\_flow.bpf.c}}{18}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Purpose and Limitations}{18}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Function: \texttt {emit\_flow\_event()}}{18}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Function: \texttt {parse\_l4()}}{18}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Why Offset 13?}{19}{subsection.6.3.1}%
+\contentsline {section}{\numberline {6.4}Main Program: \texttt {archeus\_xdp\_flow}}{19}{section.6.4}%
+\contentsline {section}{\numberline {6.5}XDP Verifier Discipline}{21}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Terminal Output: Flow Events}{22}{section.6.6}%
+\contentsline {chapter}{\numberline {7}Behavioral Detector: \texttt {bpf/detector.bpf.c}}{23}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Rule 1 --- Fork Bomb (\texttt {sched\_process\_fork})}{23}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Rule 2 --- Exec from /tmp (\texttt {lsm/bprm\_check\_security})}{24}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Rule 3 --- Shadow File Open (\texttt {lsm/file\_open})}{24}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Auth-Helper Allowlist}{24}{subsection.7.3.1}%
+\contentsline {section}{\numberline {7.4}Rule 4 --- ptrace Attach (\texttt {lsm/ptrace\_access\_check})}{26}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Rule 5 --- mprotect RWX (\texttt {lsm/file\_mprotect})}{26}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Rule 6 --- TCP Connect Rate (\texttt {kprobe/tcp\_v\{4,6\}\_connect})}{26}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Process Exit Cleanup}{27}{section.7.7}%
+\contentsline {chapter}{\numberline {8}TC-Egress Hook: \texttt {bpf/tc\_egress.bpf.c}}{29}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Why TC-Egress Catches What XDP Misses}{29}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Attribution in tc-egress Context}{29}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Main Program: \texttt {archeus\_tc\_egress}}{29}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Attaching TC-Egress}{31}{section.8.4}%
+\contentsline {chapter}{\numberline {9}Scheduler: \texttt {scheds/scx\_archeus.bpf.c}}{32}{chapter.9}%
+\contentsline {section}{\numberline {9.1}sched\_ext Background}{32}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Band and DSQ Layout}{32}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Function: \texttt {score\_to\_policy()}}{32}{section.9.3}%
+\contentsline {section}{\numberline {9.4}Function: \texttt {archeus\_select\_cpu}}{33}{section.9.4}%
+\contentsline {section}{\numberline {9.5}Function: \texttt {archeus\_enqueue}}{34}{section.9.5}%
+\contentsline {section}{\numberline {9.6}Function: \texttt {archeus\_dispatch} (Watchdog)}{34}{section.9.6}%
+\contentsline {section}{\numberline {9.7}Function: \texttt {archeus\_stopping} (VTime Penalty)}{35}{section.9.7}%
+\contentsline {subsection}{\numberline {9.7.1}VTime Mechanics Explained}{35}{subsection.9.7.1}%
+\contentsline {section}{\numberline {9.8}Remaining Ops}{35}{section.9.8}%
+\contentsline {section}{\numberline {9.9}Struct Ops Definition}{36}{section.9.9}%
+\contentsline {section}{\numberline {9.10}Live Scheduler Output}{36}{section.9.10}%
+\contentsline {chapter}{\numberline {10}Rust Types: \texttt {userspace/archeus-types}}{38}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Constants}{38}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Key Structs}{38}{section.10.2}%
+\contentsline {section}{\numberline {10.3}Helper Functions}{39}{section.10.3}%
+\contentsline {chapter}{\numberline {11}Daemon: \texttt {userspace/archeusd}}{41}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Subcommand Overview}{41}{section.11.1}%
+\contentsline {section}{\numberline {11.2}Key Helper Functions}{41}{section.11.2}%
+\contentsline {subsection}{\numberline {11.2.1}\texttt {ensure\_pin\_dir()}}{41}{subsection.11.2.1}%
+\contentsline {subsection}{\numberline {11.2.2}\texttt {iface\_index()}}{41}{subsection.11.2.2}%
+\contentsline {subsection}{\numberline {11.2.3}\texttt {pin\_maps\_by\_name()}}{42}{subsection.11.2.3}%
+\contentsline {subsection}{\numberline {11.2.4}\texttt {monotonic\_ns()}}{42}{subsection.11.2.4}%
+\contentsline {section}{\numberline {11.3}cmd\_detect: Decay and Quarantine Guard}{43}{section.11.3}%
+\contentsline {subsection}{\numberline {11.3.1}decay\_loop}{43}{subsection.11.3.1}%
+\contentsline {subsection}{\numberline {11.3.2}quarantine\_guard\_loop}{43}{subsection.11.3.2}%
+\contentsline {section}{\numberline {11.4}cmd\_monitor: All Threads}{44}{section.11.4}%
+\contentsline {chapter}{\numberline {12}Operator CLI: \texttt {userspace/archeus-ctl}}{45}{chapter.12}%
+\contentsline {section}{\numberline {12.1}Command Reference}{45}{section.12.1}%
+\contentsline {subsection}{\numberline {12.1.1}\texttt {set-score <pid> <score>}}{45}{subsection.12.1.1}%
+\contentsline {subsection}{\numberline {12.1.2}\texttt {get-score <pid>}}{45}{subsection.12.1.2}%
+\contentsline {subsection}{\numberline {12.1.3}\texttt {del <pid>}}{45}{subsection.12.1.3}%
+\contentsline {subsection}{\numberline {12.1.4}\texttt {dump}}{45}{subsection.12.1.4}%
+\contentsline {subsection}{\numberline {12.1.5}Blocklist Commands}{46}{subsection.12.1.5}%
+\contentsline {subsection}{\numberline {12.1.6}How \texttt {parse\_cidr} Works}{46}{subsection.12.1.6}%
+\contentsline {chapter}{\numberline {13}TUI Dashboard: \texttt {userspace/archeusd/src/tui.rs}}{48}{chapter.13}%
+\contentsline {section}{\numberline {13.1}Layout}{48}{section.13.1}%
+\contentsline {section}{\numberline {13.2}AppState}{48}{section.13.2}%
+\contentsline {subsection}{\numberline {13.2.1}Ring Buffer Maintenance}{48}{subsection.13.2.1}%
+\contentsline {section}{\numberline {13.3}Score Colour Coding}{49}{section.13.3}%
+\contentsline {section}{\numberline {13.4}band\_counts()}{49}{section.13.4}%
+\contentsline {section}{\numberline {13.5}Quit Keys}{49}{section.13.5}%
+\contentsline {chapter}{\numberline {14}Configuration: \texttt {archeus.toml} and Hot-Reload}{51}{chapter.14}%
+\contentsline {section}{\numberline {14.1}Default Configuration File}{51}{section.14.1}%
+\contentsline {section}{\numberline {14.2}Loading Config}{51}{section.14.2}%
+\contentsline {section}{\numberline {14.3}How apply\_config Works}{51}{section.14.3}%
+\contentsline {section}{\numberline {14.4}Hot-Reload via inotify}{52}{section.14.4}%
+\contentsline {chapter}{\numberline {15}Prometheus Metrics}{54}{chapter.15}%
+\contentsline {section}{\numberline {15.1}Available Metrics}{54}{section.15.1}%
+\contentsline {section}{\numberline {15.2}Scraping Example}{54}{section.15.2}%
+\contentsline {section}{\numberline {15.3}Grafana Integration}{54}{section.15.3}%
+\contentsline {chapter}{\numberline {16}Build System: \texttt {Makefile}}{56}{chapter.16}%
+\contentsline {section}{\numberline {16.1}Variables}{56}{section.16.1}%
+\contentsline {section}{\numberline {16.2}Targets}{56}{section.16.2}%
+\contentsline {section}{\numberline {16.3}BPF Compilation Flags}{56}{section.16.3}%
+\contentsline {section}{\numberline {16.4}vmlinux.h Generation}{57}{section.16.4}%
+\contentsline {section}{\numberline {16.5}Build Output}{57}{section.16.5}%
+\contentsline {section}{\numberline {16.6}Full Build from Scratch}{57}{section.16.6}%
+\contentsline {chapter}{\numberline {17}Operator Guide: All Commands}{59}{chapter.17}%
+\contentsline {section}{\numberline {17.1}Step 0 --- Build}{59}{section.17.1}%
+\contentsline {section}{\numberline {17.2}Step 1 --- Initialize}{59}{section.17.2}%
+\contentsline {section}{\numberline {17.3}Step 2 --- Behavioral Detector}{59}{section.17.3}%
+\contentsline {section}{\numberline {17.4}Step 3 --- Scheduler}{60}{section.17.4}%
+\contentsline {section}{\numberline {17.5}Step 4 --- TC-Egress Hook}{60}{section.17.5}%
+\contentsline {section}{\numberline {17.6}Step 5 --- XDP Flow Tap}{60}{section.17.6}%
+\contentsline {section}{\numberline {17.7}Step 6 --- Load Config}{60}{section.17.7}%
+\contentsline {section}{\numberline {17.8}Step 7 --- Monitor (TUI + Prometheus)}{61}{section.17.8}%
+\contentsline {section}{\numberline {17.9}Step 8 --- Manual Trust Injection}{61}{section.17.9}%
+\contentsline {section}{\numberline {17.10}Step 9 --- IP Blocklist}{61}{section.17.10}%
+\contentsline {section}{\numberline {17.11}Step 10 --- Cleanup}{62}{section.17.11}%
+\contentsline {section}{\numberline {17.12}Inspecting BPF Maps Directly}{62}{section.17.12}%
+\contentsline {section}{\numberline {17.13}Complete Demo Sequence}{62}{section.17.13}%
+\contentsline {section}{\numberline {17.14}Environment Variables}{63}{section.17.14}%
+\contentsline {chapter}{\numberline {18}Scripts Reference}{64}{chapter.18}%
+\contentsline {section}{\numberline {18.1}\texttt {scripts/demo.sh}}{64}{section.18.1}%
+\contentsline {subsection}{\numberline {18.1.1}Demo Steps Overview}{64}{subsection.18.1.1}%
+\contentsline {subsection}{\numberline {18.1.2}Colour Output Functions}{64}{subsection.18.1.2}%
+\contentsline {section}{\numberline {18.2}\texttt {scripts/benchmark.sh}}{65}{section.18.2}%
+\contentsline {section}{\numberline {18.3}\texttt {scripts/adversarial.sh}}{65}{section.18.3}%
+\contentsline {section}{\numberline {18.4}\texttt {scripts/validate-week-1-2.sh}}{66}{section.18.4}%
+\contentsline {section}{\numberline {18.5}\texttt {tests/forky.c}}{67}{section.18.5}%
+\contentsline {chapter}{\numberline {19}Validated Results and Testing}{69}{chapter.19}%
+\contentsline {section}{\numberline {19.1}Week 1: XDP Flow Tap}{69}{section.19.1}%
+\contentsline {section}{\numberline {19.2}Week 2: Scheduler Throttle}{69}{section.19.2}%
+\contentsline {section}{\numberline {19.3}Weeks 3--4: Fork Bomb Detector}{70}{section.19.3}%
+\contentsline {section}{\numberline {19.4}Week 5: TCP Port Scan}{70}{section.19.4}%
+\contentsline {section}{\numberline {19.5}nmap -sS Detection}{71}{section.19.5}%
+\contentsline {chapter}{\numberline {A}Detection Rules Quick Reference}{72}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Score Trajectory Examples}{73}{section.A.1}%
+\contentsline {chapter}{\numberline {B}BPF Map Layout Diagram}{74}{appendix.B}%
+\contentsline {chapter}{\numberline {C}Terminal Output Gallery}{75}{appendix.C}%
+\contentsline {section}{\numberline {C.1}archeusd init}{75}{section.C.1}%
+\contentsline {section}{\numberline {C.2}archeusd detect (startup)}{75}{section.C.2}%
+\contentsline {section}{\numberline {C.3}archeus-ctl dump (during fork bomb)}{75}{section.C.3}%
+\contentsline {section}{\numberline {C.4}archeusd cleanup}{76}{section.C.4}%
+\contentsline {chapter}{\numberline {D}libbpf-rs 0.24 API Gotchas}{77}{appendix.D}%
+\contentsline {chapter}{\numberline {E}asciinema Demo Recording}{78}{appendix.E}%
+\contentsline {section}{\numberline {E.1}Prerequisites}{78}{section.E.1}%
+\contentsline {section}{\numberline {E.2}Recording}{78}{section.E.2}%
+\contentsline {section}{\numberline {E.3}Playback and Sharing}{78}{section.E.3}%
+\contentsline {section}{\numberline {E.4}.cast File Format}{79}{section.E.4}%
+\contentsfinish 
