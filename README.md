@@ -148,3 +148,4 @@ Watchdog: scheduler self-disables 5 s after last `archeusd sched` heartbeat.
 Apache-2.0 — see [LICENSE](LICENSE). BPF programs are dual-licensed
 GPL-2.0/Apache-2.0 (`bpf/*.bpf.c`, `scheds/*.bpf.c` ship `SEC("license") = "GPL"`
 to satisfy kernel kfunc requirements).
+# Archeus
